@@ -397,7 +397,7 @@ dialog {
     <input placeholder="Search..." name="app-search">
     <div></div>
   </div>
-  <button id="logo"><img src="./media/logo.png"></button>
+  <button id="logo"><img src="./media/logo.png" draggable="false"></button>
   <div id="open-apps"></div>
   <span style="display:block;flex:1;"></span>
   <button inert id="time"></button>
@@ -776,7 +776,7 @@ window.setSearch = ()=>{
     document.querySelector('#search div').innerHTML = apps
       .filter(app=>app.name.toLowerCase().includes(query))
       .toSorted((a,b)=>a.name.localeCompare(b.name))
-      .map(app=>\`<button onclick="window.openApp('\${app.id}');document.getElementById('search').style.display='none'"><img src="\${app.icon}" width="20" height="20" loading="lazy">\${app.name}</button>\`)
+      .map(app=>\`<button onclick="window.openApp('\${app.id}');document.getElementById('search').style.display='none'"><img src="\${app.icon}" width="20" height="20" draggable="false" loading="lazy">\${app.name}</button>\`)
       .join('');
   };
   document.querySelector('#search input').oninput();
@@ -784,7 +784,7 @@ window.setSearch = ()=>{
 window.showOpenApps = ()=>{
   let apps = new Set();
   window.openapps.forEach(app=>apps.add(app.app));
-  document.getElementById('open-apps').innerHTML = Array.from(apps).map(app=>\`<button onclick="document.getElementById('a-\${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="\${JSON.parse(FS.tree.bin.apps[app+'.app']).icon}"></button>\`).join('');
+  document.getElementById('open-apps').innerHTML = Array.from(apps).map(app=>\`<button onclick="document.getElementById('a-\${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="\${JSON.parse(FS.tree.bin.apps[app+'.app']).icon}" draggable="false"></button>\`).join('');
 }
 window.lastDesktop = '';
 window.lastBackground = '';
