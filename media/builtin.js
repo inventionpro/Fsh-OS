@@ -697,7 +697,7 @@ window.onblur = ()=>{
   }, 0);
 };
 window.miniapp = (id)=>{
-  document.getElementById('a-'+id).style.zIndex = -1:
+  document.getElementById('a-'+id).style.zIndex = -1;
 };
 window.closeapp = (id)=>{
   document.getElementById('a-'+id).remove();
