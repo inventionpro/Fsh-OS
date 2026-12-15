@@ -359,6 +359,7 @@ dialog {
   display: flex;
   padding: 0px 2px;
   user-select: none;
+  touch-action: none;
 }
 #app .application .header span {
   text-shadow: 0px 0px 2px black;
@@ -367,7 +368,7 @@ dialog {
   text-shadow: 0px 0px 2px black;
   background: transparent;
 }
-#app .application .header button:hover {
+#app .application .header button.close:hover {
   background: #d00;
 }
 #app .application iframe {
@@ -442,7 +443,8 @@ window.openApp = (id, attributes={})=>{
   app.innerHTML = \`<div class="header">
   <span>\${info.name}</span>
   <span style="flex:1"></span>
-  <button onclick="closeapp('\${processid}')">X</button>
+  <button onclick="miniapp('\${processid}')">-</button>
+  <button onclick="closeapp('\${processid}')" class="close">X</button>
 </div>
 <iframe></iframe>\`;
   let iframe = app.querySelector('iframe');
@@ -547,13 +549,13 @@ window.openApp = (id, attributes={})=>{
     header.setPointerCapture(e.pointerId);
     pos3 = e.clientX;
     pos4 = e.clientY;
-    document.onpointerup = ()=>{
+    header.onpointerup = header.onpointercancel = ()=>{
       moving = false;
       header.releasePointerCapture(e.pointerId);
-      document.onpointereup = null;
-      document.onpointermove = null;
+      header.onpointerup = null;
+      header.onpointermove = null;
     };
-    document.onpointermove = (e)=>{
+    header.onpointermove = (e)=>{
       e.preventDefault();
       pos1 = pos3 - e.clientX;
       pos2 = pos4 - e.clientY;
@@ -694,13 +696,16 @@ window.onblur = ()=>{
     if (document.activeElement.tagName==='IFRAME') document.activeElement.parentElement.moveToTop();
   }, 0);
 };
+window.miniapp = (id)=>{
+  document.getElementById('a-'+id).style.zIndex = -1:
+};
 window.closeapp = (id)=>{
   document.getElementById('a-'+id).remove();
   let handler = window.openapps.find(app=>app.pid===id).handler;
   if (handler) window.removeEventListener('message', handler);
   window.openapps = window.openapps.filter(app=>app.pid!==id);
   window.showOpenApps();
-}
+};
 window.openfile = (file)=>{
   let openers = JSON.parse(FS.get('@/openers.json'));
   let ext = file.split('.')[1];
