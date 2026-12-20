@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-let owners = fs.readFileSync(path.join(__dirname, 'owners.json'), { encoding: 'utf8' });
+let root = import.meta.dirname;
+
+let owners = fs.readFileSync(path.join(root, 'owners.json'), { encoding: 'utf8' });
 let content = 'let make=base64=>new Blob([Uint8Array.from(atob(base64),c=>c.charCodeAt(0))]);export default ';
 async function managedir(dir) {
   let result = [];
@@ -10,8 +12,8 @@ async function managedir(dir) {
     if (entry.name==='.gitkeep') continue;
     if (!entry.isDirectory()&&!entry.isFile()) continue;
     let full = path.join(dir, entry.name);
-    if (dir===__dirname&&entry.isFile()) continue;
-    let relative = path.relative(__dirname, full);
+    if (dir===root&&entry.isFile()) continue;
+    let relative = path.relative(root, full);
 
     result.push(`${JSON.stringify(entry.name)}:{type:'${entry.isDirectory()?'folder':'file'}',owner:'${owners[relative]??'user'}',created:Date.now(),edited:Date.now(),content:make(${entry.isDirectory()?
       (await managedir(full)):
@@ -20,6 +22,6 @@ async function managedir(dir) {
   return `{${result.join(',')}}`;
 }
 
-content += (await managedir(__dirname));
+content += (await managedir(root));
 
-fs.writeFileSync(path.join(__dirname, '../media/files.js'), content);
+fs.writeFileSync(path.join(root, '../media/files.js'), content);
