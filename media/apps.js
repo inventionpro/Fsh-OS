@@ -150,15 +150,9 @@ const files = {
         input.setSelectionRange(0, input.value.indexOf('.'));
         let createFile = async()=>{
           let path = current+'/'+input.value;
-          await window.FS.create(path);
           if (val&&path.includes('.')) {
-            let con;
-            if (val.type.startsWith('text/')) {
-              con = await val.text();
-            } else {
-              con = await val.arrayBuffer();
-              con = new Blob([con], { type: val.type });
-            }
+            let con = await val[val.type.startsWith('text/')?'text':'arrayBuffer']();
+            con = new Blob([con], { type: val.type });
             await window.FS.set(path, con);
           }
           showContents();
@@ -236,9 +230,7 @@ const notepad = {
           file = prompt('File path');
           document.querySelector('span').innerText = file;
         }
-        window.FS.create(file).then(_=>{
-          window.FS.set(file, document.querySelector('textarea').value);
-        });
+        window.FS.set(file, document.querySelector('textarea').value);
       };
     </script>
   </body>

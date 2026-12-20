@@ -8,7 +8,6 @@ if (!args[0]) {
     if (Array.isArray(file)) throw new Error('Cannot be directory');
   } catch(err) {
     if (err.message.includes('Missing directory/file')) {
-      window.FS.create(args[0]);
       file = '';
     } else {
       window.consoleprint(err.message, true);
