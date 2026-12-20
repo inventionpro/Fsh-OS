@@ -38,7 +38,7 @@ export class fs {
       j.content = Object.fromEntries(Object.entries(j).map(node=>{ delete node.content; return node }))
       return j;
     }
-    j.content = await j.content.[j.content.type.startsWith('text/')?'text':'arrayBuffer']()
+    j.content = await j.content[j.content.type.startsWith('text/')?'text':'arrayBuffer']()
     return j;
   }
   abs(path) {
