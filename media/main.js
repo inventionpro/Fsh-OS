@@ -13,7 +13,7 @@ consoleprint('File system setup finished');
 try {
   consoleprint('Starting fsh interpreter');
   let args = [];
-  eval(FS.get('#/fsh.js'));
+  eval((await FS.get('#/fsh.js')).content);
   try {
     consoleclear();
     consoleprint('Running tty');

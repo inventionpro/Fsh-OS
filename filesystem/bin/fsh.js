@@ -1,15 +1,17 @@
 if (args.length) {
   try {
-    window.fshrunhook(FS.get(args[0]));
+    (async()=>{
+      window.fshrunhook((await FS.get(args[0])).content);
+    })();
   } catch(err) {
     window.consoleprint('Error executing fsh file\n'+err, true);
   }
 } else {
-  window.fshrunhook=(c)=>{
+  window.fshrunhook=async(c)=>{
     let args = c.split(' ');
     let cmd = args.shift();
     try {
-      eval(FS.get(`#/${cmd}.js`));
+      eval((await FS.get(`#/${cmd}.js`)).content);
     } catch(err) {
       window.consoleprint('Error executing fsh:\n'+err, true);
     }

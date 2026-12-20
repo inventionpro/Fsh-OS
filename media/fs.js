@@ -8,7 +8,7 @@ export class fs {
     files.bin.content.apps.content = default_apps;
     this.tree = files;
   }
-  _nav(path, secondary='', content='') {
+  async _nav(path, secondary='', content='') {
     let file = this.tree;
     let seg = this.abs(path).split('/');
     seg.shift();
@@ -27,14 +27,19 @@ export class fs {
     });
     if (typeof file==='undefined') throw new Error('Missing directory/file: '+seg.slice(-1)[0]+' from '+path);
     if (secondary==='set') {
-      parent[k] = content;
+      parent[k].content = content;
       return;
     } else if (secondary==='del') {
       delete parent[k];
       return;
     }
-    if (typeof file === 'object' && !Array.isArray(file) && !(file instanceof Blob || file.toString()==='[object Blob]')) return Object.keys(file);
-    return file;
+    let j = structuredClone(parent[k]);
+    if (j.type==='folder') {
+      j.content = Object.fromEntries(Object.entries(j).map(node=>{ delete node.content; return node }))
+      return j;
+    }
+    j.content = await j.content.[j.content.type.startsWith('text/')?'text':'arrayBuffer']()
+    return j;
   }
   abs(path) {
     return path
@@ -42,13 +47,13 @@ export class fs {
       .replace(/\/$/, '')
       .replaceAll(' ','_');
   }
-  get(path) {
-    return this._nav(path);
+  async get(path) {
+    return await this._nav(path);
   }
-  set(path, content) {
-    this._nav(path, 'set', content);
+  async set(path, content) {
+    await this._nav(path, 'set', content);
   }
-  delete(path) {
-    this._nav(path, 'del');
+  async delete(path) {
+    await this._nav(path, 'del');
   }
 }
