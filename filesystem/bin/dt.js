@@ -1,164 +1,5 @@
-// Critical
-export const fsh = `if (args.length) {
-  try {
-    window.fshrunhook(FS.get(args[0]));
-  } catch(err) {
-    window.consoleprint('Error executing fsh file\\n'+err, true);
-  }
-} else {
-  window.fshrunhook=(c)=>{
-    let args = c.split(' ');
-    let cmd = args.shift();
-    try {
-      eval(FS.get('#/'+cmd+'.js'));
-    } catch(err) {
-      window.consoleprint(\`Error executing fsh\n\`+err, true);
-    }
-  }
-  window.consoleprint('Sarted fsh interpreter');
-}`;
-
-export const tty = `if (window.interval) clearInterval(window.interval);
-document.querySelector('#app').innerHTML = \`<style>
-body {
-  cursor: text;
-  width: 100dvw;
-  height: 100dvh;
-  margin: 0px;
-  color: #fff;
-  background: #000;
-  overflow: hidden auto;
-}
-p {
-  margin: 0px;
-  white-space: break-spaces;
-}
-#app {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  padding: 5px;
-  box-sizing: border-box;
-}
-code {
-  display: block;
-}
-input {
-  border: none;
-  outline: none;
-  background: transparent;
-}
-code, input {
-  color: #fff;
-  font-size: 14px;
-  font-family: monospace;
-  margin: 0px;
-  padding: 0px;
-}
-p.err {
-  color: #d66;
-}
-</style>
-<code></code>
-<input autocapitalize="off" name="command">\`;
-window.consoleprint=(text, error)=>{
-  if(error){console.error(text)}else{console.log(text)};
-  document.querySelector('code').innerHTML += '<p'+(error?' class="err">':'>')+text.toString().replaceAll('<','&lt;')+'</p>';
-}
-window.consoleclear=(text)=>{
-  Array.from(document.querySelectorAll('code p:not(.e)')).forEach(e=>e.remove());
-}
-let io = document.querySelector('input');
-document.body.onclick=()=>{io.focus()};
-let last = '';
-io.onkeyup=(evt)=>{
-  if (evt.key === 'Enter') {
-    io.value = io.value.trim();
-    window.consoleprint('> '+io.value);
-    if (io.value==='') return;
-    window.fshrunhook(io.value);
-    last = io.value;
-    io.value = '';
-  } else if (evt.key === 'ArrowUp') {
-    if (io.value === '') io.value = last;
-  }
-}
-consoleprint('Running tty mode');`;
-
-// Config
-export const _desktop = `{
-  "background": {
-    "type": "file",
-    "value": "@/backgrounds/squares.png"
-  },
-  "desktop": {
-    "rows": 9,
-    "columns": 20,
-    "apps": [
-      {
-        "id": "notepad",
-        "x": 0,
-        "y": 0
-      },
-      {
-        "id": "files",
-        "x": 0,
-        "y": 1
-      },
-      {
-        "id": "config",
-        "x": 0,
-        "y": 2
-      }
-    ]
-  },
-  "bar": {
-    "detached": false,
-    "top": false,
-    "battery": false,
-    "time": true,
-    "timeString": "%k:%M:%S\\n%d/%m/%Y"
-  }
-}`;
-export const _permissions = `{
-  "unsandboxed": [],
-  "protected": ["/bin/tty.js", "/bin/fsh.js", "/bin/dt.js", "/config/permissions.json"],
-
-  "fs": ["files", "notepad", "viewer", "config"],
-  "fs_protected": ["notepad", "config"],
-  "commands": ["terminal"],
-  "usermedia": [],
-  "geolocation": []
-}`;
-export const _openers = `{
-  "@": ["notepad", "viewer"],
-
-  "js": ["notepad"],
-  "json": ["notepad"],
-  "txt": ["notepad"],
-
-  "png": ["viewer"],
-  "apng": ["viewer"],
-  "jpg": ["viewer"],
-  "jpeg": ["viewer"],
-  "jfif": ["viewer"],
-  "ico": ["viewer"],
-  "gif": ["viewer"], 
-  "webp": ["viewer"],
-  "bmp": ["viewer"],
-  "svg": ["viewer"],
-  "avif": ["viewer"],
-
-  "mp4": ["viewer"],
-  "m4v": ["viewer"],
-  "webm": ["viewer"],
-  "mov": ["viewer"],
-  "mkv": ["viewer"]
-}`;
-
-// Commands
-export const desktop = `if (window.interval) clearInterval(window.interval);
-document.querySelector('#app').innerHTML = \`<style>
+if (window.interval) clearInterval(window.interval);
+document.querySelector('#app').innerHTML = `<style>
 body, #app {
   position: relative;
   width: 100dvw;
@@ -402,7 +243,7 @@ dialog {
   <div id="open-apps"></div>
   <span style="display:block;flex:1;"></span>
   <button inert id="time"></button>
-</div>\`;
+</div>`;
 window.consoleprint = (txt,err)=>{
   console[err?'error':'log'](txt);
   let permissions = JSON.parse(FS.get('@/permissions.json'));
@@ -440,13 +281,13 @@ window.openApp = (id, attributes={})=>{
   app.classList.add('application');
   app.style.zIndex = ++window.topAppZ;
   document.getElementById('app').appendChild(app);
-  app.innerHTML = \`<div class="header">
-  <span>\${info.name}</span>
+  app.innerHTML = `<div class="header">
+  <span>${info.name}</span>
   <span style="flex:1"></span>
-  <button onclick="miniapp('\${processid}')">-</button>
-  <button onclick="closeapp('\${processid}')" class="close">X</button>
+  <button onclick="miniapp('${processid}')">-</button>
+  <button onclick="closeapp('${processid}')" class="close">X</button>
 </div>
-<iframe></iframe>\`;
+<iframe></iframe>`;
   let iframe = app.querySelector('iframe');
   // Z index
   let moveToTop = ()=>{
@@ -567,8 +408,8 @@ window.openApp = (id, attributes={})=>{
   };
   // Inner
   window.openapps[window.openapps.findIndex(app=>app.pid===processid)].iframe = iframe;
-  let prepend = \`<script>
-  window.startAttributes = \${JSON.stringify(attributes||{})};
+  let prepend = `<script>
+  window.startAttributes = ${JSON.stringify(attributes||{})};
 </script>
 <style>
 body {
@@ -599,7 +440,7 @@ button {
   border-radius: 8px;
   background: currentColor;
 }
-</style>\`;
+</style>`;
   let permissions = JSON.parse(FS.get('@/permissions.json'));
   if (!permissions.unsandboxed.includes(id)) {
     iframe.setAttribute('sandbox', 'allow-downloads allow-modals allow-pointer-lock allow-presentation allow-scripts');
@@ -619,7 +460,7 @@ button {
         if (!permissions.fs_protected.includes(id)) {
           let abspath = window.FS.abs(evt.data.path);
           if (permissions.protected.includes(abspath)) return;
-          if ((/\\/bin\\/apps\\/[^/]*?\\.app/).test(abspath)&&permissions.fs_protected.includes(abspath.match(/apps\\/([^\\/]*?)\\.app/)[1])) return;
+          if ((/\/bin\/apps\/[^/]*?\.app/).test(abspath)&&permissions.fs_protected.includes(abspath.match(/apps\/([^\/]*?)\.app/)[1])) return;
         };
         let args = [evt.data.path];
         if (evt.data.action==='set') args.push(evt.data.data);
@@ -637,7 +478,7 @@ button {
     }
     window.openapps[window.openapps.findIndex(app=>app.pid===processid)].handler = handler;
     window.addEventListener('message', handler);
-    prepend+=\`<script>
+    prepend+=`<script>
   function _sendAndAwaitFS(action, path, value) {
     return new Promise((resolve)=>{
       function manage(evt) {
@@ -687,7 +528,7 @@ button {
       window.consoleprint(evt.data.content, evt.data.err);
     }
   });
-</script>\`;
+</script>`;
   }
   iframe.setAttribute('srcdoc', prepend+info.html);
 }
@@ -718,7 +559,7 @@ window.openfile = (file)=>{
     selector.querySelector('span').innerText = file;
     selector.querySelector('div').innerHTML = openers[ext]
       .map(app=>JSON.parse(FS.get('#/apps/'+app+'.app')))
-      .map(app=>'<button onclick="window.openApp(\\''+app.id+'\\', { file: \\''+file+'\\' });document.getElementById(\\'selector\\').close()"><img src="'+app.icon+'" width="50" height="50" aria-hidden="true">'+app.name+'</button>')
+      .map(app=>'<button onclick="window.openApp(\''+app.id+'\', { file: \''+file+'\' });document.getElementById(\'selector\').close()"><img src="'+app.icon+'" width="50" height="50" aria-hidden="true">'+app.name+'</button>')
       .join('');
   }
 };
@@ -727,13 +568,13 @@ window.setDesktop = ()=>{
   let desktop = JSON.parse(FS.get('@/desktop.json')).desktop;
   desk.style.setProperty('--rows', desktop.rows);
   desk.style.setProperty('--columns', desktop.columns);
-  desk.innerHTML = Array.from({ length: desktop.rows*desktop.columns }).map((_,i)=>\`<div class="cell" n="\${i}"></div>\`).join('');
+  desk.innerHTML = Array.from({ length: desktop.rows*desktop.columns }).map((_,i)=>`<div class="cell" n="${i}"></div>`).join('');
   desktop.apps.forEach(ae=>{
     let app = JSON.parse(FS.get('#/apps/'+ae.id+'.app'));
-    document.querySelector('#desktop div.cell[n="'+(ae.x+ae.y*desktop.columns)+'"]').innerHTML = \`<div class="app new" draggable="true">
-  <img src="\${app.icon??'./media/app/default.svg'}">
-  <span>\${app.name}</span>
-</div>\`;
+    document.querySelector('#desktop div.cell[n="'+(ae.x+ae.y*desktop.columns)+'"]').innerHTML = `<div class="app new" draggable="true">
+  <img src="${app.icon??'./media/app/default.svg'}">
+  <span>${app.name}</span>
+</div>`;
     let icon = document.querySelector('.app.new');
     icon.classList.remove('new');
     icon.onclick = ()=>{window.openApp(app.id)};
@@ -781,7 +622,7 @@ window.setSearch = ()=>{
     document.querySelector('#search div').innerHTML = apps
       .filter(app=>app.name.toLowerCase().includes(query))
       .toSorted((a,b)=>a.name.localeCompare(b.name))
-      .map(app=>\`<button onclick="window.openApp('\${app.id}');document.getElementById('search').style.display='none'"><img src="\${app.icon}" width="20" height="20" draggable="false" loading="lazy">\${app.name}</button>\`)
+      .map(app=>`<button onclick="window.openApp('${app.id}');document.getElementById('search').style.display='none'"><img src="${app.icon}" width="20" height="20" draggable="false" loading="lazy">${app.name}</button>`)
       .join('');
   };
   document.querySelector('#search input').oninput();
@@ -789,7 +630,7 @@ window.setSearch = ()=>{
 window.showOpenApps = ()=>{
   let apps = new Set();
   window.openapps.forEach(app=>apps.add(app.app));
-  document.getElementById('open-apps').innerHTML = Array.from(apps).map(app=>\`<button onclick="document.getElementById('a-\${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="\${JSON.parse(FS.tree.bin.apps[app+'.app']).icon}" draggable="false"></button>\`).join('');
+  document.getElementById('open-apps').innerHTML = Array.from(apps).map(app=>`<button onclick="document.getElementById('a-${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="${JSON.parse(FS.tree.bin.apps[app+'.app']).icon}" draggable="false"></button>`).join('');
 }
 window.lastDesktop = '';
 window.lastBackground = '';
@@ -818,7 +659,7 @@ window.updateDesktop = ()=>{
         app.style.setProperty('--bg', bg.value);
         break;
       case 'url':
-        if (!(new RegExp('^https?:\\/\\/(www.)?[-a-zA-Z0-9@:%._+~#=]{1,256}.[a-zA-Z0-9()]{1,6}([-a-zA-Z0-9()@:%_+.~#?&\\\\/\\\\/=]*)$|^data:[\\\\w\\\\/+.-]+;\\\\w+,.*$', 'mi')).test(bg.value)) throw new Error('Invalid url');
+        if (!(new RegExp('^https?:\/\/(www.)?[-a-zA-Z0-9@:%._+~#=]{1,256}.[a-zA-Z0-9()]{1,6}([-a-zA-Z0-9()@:%_+.~#?&\\/\\/=]*)$|^data:[\\w\\/+.-]+;\\w+,.*$', 'mi')).test(bg.value)) throw new Error('Invalid url');
         app.style.background = 'url('+bg.value+') center / cover no-repeat';
         app.style.setProperty('--bg', '#181818');
         break;
@@ -862,128 +703,4 @@ window.updateDesktop();
 window.interval = setInterval(()=>{
   window.updateDesktop();
 }, 400);
-window.consoleprint('Loaded desktop');`;
-
-export const js = `if (!args[0]) {
-  window.consoleprint('Must pass path', true);
-} else {
-  try {
-    let file = window.FS.get(args[0]);
-    if (Array.isArray(file)) throw new Error('Cannot be directory');
-    eval(file);
-  } catch(err) {
-    window.consoleprint(\`Error executing js\n\`+err, true);
-  }
-}`;
-
-export const clear = 'window.consoleclear()';
-
-export const tree = `if (!args[0]) {
-  window.consoleprint('Select option, save/load', true);
-} else {
-  if (args[0]==='save') {
-    let a = document.createElement('a');
-    a.href = 'data:application/json,'+encodeURIComponent(JSON.stringify(FS.tree));
-    a.download = 'fshos-'+Date.now()+'.json';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  } else if (args[0]==='load') {
-    let file = document.createElement('input');
-    file.type = 'file';
-    file.accept = 'application/json';
-    file.style.display = 'none';
-    document.body.appendChild(file);
-    file.onchange = ()=>{
-      const reader = new FileReader();
-      reader.onload = ()=>{
-        window.FS.tree = JSON.parse(reader.result);
-        file.remove();
-      };
-      reader.readAsText(file.files[0], 'UTF-8');
-    };
-    file.click();
-  } else {
-    window.consoleprint('Unknown option, save/load', true);
-  }
-}`;
-
-export const view = `let v = '/';
-if (args[0]) v = args[0];
-try {
-  let ff = window.FS.get(v);
-  if (Array.isArray(ff)) {
-    ff = ff.map(f=>'| '+f).join('\\n');
-  }
-  window.consoleprint(v);
-  window.consoleprint(ff);
-} catch(err) {
-  window.consoleprint(err, true);
-}`;
-
-export const make = `if (!args[0]) {
-  window.consoleprint('Must pass path', true);
-} else {
-  try {
-    window.FS.create(args[0]);
-    window.consoleprint('created '+args[0]);
-  } catch(err) {
-    window.consoleprint(err, true);
-  }
-}`;
-
-export const edit = `if (!args[0]) {
-  window.consoleprint('Must pass path', true);
-} else {
-  let file = '';
-  let run = true;
-  try {
-    file = window.FS.get(args[0]);
-    if (Array.isArray(file)) throw new Error('Cannot be directory');
-  } catch(err) {
-    if (err.message.includes('Missing directory/file')) {
-      window.FS.create(args[0]);
-      file = ''
-    } else {
-      window.consoleprint(err.message, true);
-      run = false;
-    }
-  }
-  if (run) {
-    let max = file.split(\`\n\`).length.toString().length;
-    window.consoleprint(file.split(\`\n\`).map((f,i)=>\`\${(i+1).toString().padStart(max, ' ')} \${f}\`).join(\`\n\`));
-    window.consoleprint('Uhhh unfinished :D');
-  }
-}`;
-
-export const move = `if (!args[0] || !args[1]) {
-  window.consoleprint('Must pass two paths', true);
-} else {
-  try {
-    let one = window.FS.get(args[0]);
-    let two = window.FS.get(args[1]);
-    if (!Array.isArray(two)) window.consoleprint('Destination must be a folder', true);
-    if (Array.isArray(one)) {
-      window.consoleprint('Uhhh, moving folders unfinished :D');
-    } else {
-      window.FS.create(args[1]+'/'+args[0].split('/').slice(-1)[0]);
-      window.FS.set(args[1]+'/'+args[0].split('/').slice(-1)[0], one);
-      window.FS.delete(args[0]);
-      window.consoleprint('Moved '+args[0]+' to '+args[1]);
-    }
-  } catch(err) {
-    window.consoleprint(err, true);
-  }
-}`;
-
-export const del = `if (!args[0]) {
-  window.consoleprint('Must pass path', true);
-} else {
-  try {
-    window.FS.delete(args[0]);
-    window.consoleprint('deleted '+args[0]);
-  } catch(err) {
-    window.consoleprint(err, true);
-  }
-}`;
+window.consoleprint('Loaded desktop');

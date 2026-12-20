@@ -1,0 +1,22 @@
+{
+  "background": {
+    "type": "file",
+    "value": "/config/backgrounds/squares.png"
+  },
+  "desktop": {
+    "rows": 9,
+    "columns": 20,
+    "apps": [
+      { "id": "notepad", "x": 0, "y": 0 },
+      { "id": "files", "x": 0, "y": 1 },
+      { "id": "config", "x": 0, "y": 2 }
+    ]
+  },
+  "bar": {
+    "detached": false,
+    "top": false,
+    "battery": false,
+    "time": true,
+    "timeString": "%k:%M:%S\n%d/%m/%Y"
+  }
+}

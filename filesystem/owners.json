@@ -1,0 +1,7 @@
+{
+  "bin/tty.js": "system",
+  "bin/dt.js": "system",
+  "bin/fsh.js": "system",
+  "bin/js.js": "system",
+  "config/permissions.json": "system"
+}

@@ -1,0 +1,25 @@
+{
+  "@": ["notepad", "viewer"],
+
+  "js": ["notepad"],
+  "json": ["notepad"],
+  "txt": ["notepad"],
+
+  "png": ["viewer"],
+  "apng": ["viewer"],
+  "jpg": ["viewer"],
+  "jpeg": ["viewer"],
+  "jfif": ["viewer"],
+  "ico": ["viewer"],
+  "gif": ["viewer"], 
+  "webp": ["viewer"],
+  "bmp": ["viewer"],
+  "svg": ["viewer"],
+  "avif": ["viewer"],
+
+  "mp4": ["viewer"],
+  "m4v": ["viewer"],
+  "webm": ["viewer"],
+  "mov": ["viewer"],
+  "mkv": ["viewer"]
+}

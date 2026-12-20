@@ -1,0 +1,10 @@
+{
+  "unsandboxed": [],
+  "protected": ["/bin/tty.js", "/bin/fsh.js", "/bin/dt.js", "/config/permissions.json"],
+
+  "fs": ["files", "notepad", "viewer", "config"],
+  "fs_protected": ["notepad", "config"],
+  "commands": ["terminal"],
+  "usermedia": [],
+  "geolocation": []
+}
