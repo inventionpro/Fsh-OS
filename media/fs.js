@@ -14,16 +14,16 @@ export class fs {
     seg.shift();
     let parent, k = null;
     seg.forEach((s,i)=>{
-      if (typeof file.content[s]==='undefined') {
+      if (typeof file[s]==='undefined') {
         if (secondary==='set') {
-          file.content[s] = create('user', (s.includes('.')&&seg.length-1===i)?new Blob(['']):{});
+          file[s] = create('user', (s.includes('.')&&seg.length-1===i)?new Blob(['']):{});
         } else {
           throw new Error('Missing directory/file: '+s+' from '+path);
         }
       }
-      parent = file.content;
+      parent = file;
       k = s;
-      file = file.content[s];
+      file = file[s].content;
     });
     if (typeof file==='undefined') throw new Error('Missing directory/file: '+seg.slice(-1)[0]+' from '+path);
     if (secondary==='set') {
