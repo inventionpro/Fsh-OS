@@ -1,5 +1,5 @@
-const fs = require('node:fs');
-const path = require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
 
 let owners = fs.readFileSync(path.join(__dirname, 'owners.json'), { encoding: 'utf8' });
 let content = 'let make=base64=>new Blob([Uint8Array.from(atob(base64),c=>c.charCodeAt(0))]);export default ';
