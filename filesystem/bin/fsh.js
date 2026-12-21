@@ -24,19 +24,26 @@ async function runCommand(input) {
 
   // Separate commands
   let lists = [];
+  flags = 'n';
   current = [];
   for (let i=0; i<tokens.length; i++) {
     if ([';','|','||','&&'].includes(tokens[i])) {
       lists.push({
-        type: ({ ';': 'n', '|': 'p', '||': 'f', '&&': 's' })[tokens[i]],
+        type: flags,
         command: current[0],
         args: current.slice(1)
       });
+      flags = ({ ';': 'n', '|': 'p', '||': 'f', '&&': 's' })[tokens[i]];
       current = [];
       return;
     }
     current.push(tokens[i]);
   }
+  if (current.length) lists.push({
+      type: flags,
+      command: current[0],
+      args: current.slice(1)
+    });
 
   // Run
   flags = 0;
