@@ -6,7 +6,7 @@ if (!args[0]) {
 let file;
 try {
   file = (await window.FS.get(args[0]));
-  if (file.type==='folder') {
+  if (file.type==='file') {
     window.consoleOut('Cannot ls file');
     return [2];
   }
