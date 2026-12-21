@@ -28,6 +28,7 @@ export class fs {
     if (typeof parent[k]==='undefined') throw new Error(`Missing directory/file: ${seg.slice(-1)[0]} from ${path}`);
     if (action==='set') {
       parent[k].content = secondary;
+      parent[k].edited = Date.now();
       return;
     } else if (action==='del') {
       delete parent[k];

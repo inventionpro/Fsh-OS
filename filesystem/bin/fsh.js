@@ -35,7 +35,7 @@ async function runCommand(input) {
       });
       flags = ({ ';': 'n', '|': 'p', '||': 'f', '&&': 's' })[tokens[i]];
       current = [];
-      return;
+      continue;
     }
     current.push(tokens[i]);
   }
