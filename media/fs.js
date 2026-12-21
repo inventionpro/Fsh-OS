@@ -8,28 +8,28 @@ export class fs {
     files.bin.content.apps.content = default_apps;
     this.tree = files;
   }
-  async _nav(path, secondary='', content='') {
+  async _nav(path, action='', secondary='') {
     let file = this.tree;
     let seg = this.abs(path).split('/');
     seg.shift();
     let parent, k = null;
-    seg.forEach((s,i)=>{
-      if (typeof file[s]==='undefined') {
-        if (secondary==='set') {
-          file[s] = create('user', (s.includes('.')&&seg.length-1===i)?new Blob(['']):{});
+    seg.forEach((seg,i)=>{
+      if (typeof file[seg]==='undefined') {
+        if (action==='set') {
+          file[seg] = create('user', (seg.includes('.')&&seg.length-1===i)?new Blob(['']):{});
         } else {
-          throw new Error('Missing directory/file: '+s+' from '+path);
+          throw new Error(`Missing directory/file: ${seg} from ${path}`);
         }
       }
       parent = file;
-      k = s;
-      file = file[s].content;
+      k = seg;
+      file = file[seg].content;
     });
-    if (typeof file==='undefined') throw new Error('Missing directory/file: '+seg.slice(-1)[0]+' from '+path);
-    if (secondary==='set') {
-      parent[k].content = content;
+    if (typeof parent[k]==='undefined') throw new Error(`Missing directory/file: ${seg.slice(-1)[0]} from ${path}`);
+    if (action==='set') {
+      parent[k].content = secondary;
       return;
-    } else if (secondary==='del') {
+    } else if (action==='del') {
       delete parent[k];
       return;
     }
@@ -38,7 +38,7 @@ export class fs {
       j.content = Object.fromEntries(Object.entries(j).map(node=>{ delete node.content; return node }))
       return j;
     }
-    j.content = await j.content[j.content.type.startsWith('text/')?'text':'arrayBuffer']()
+    if (secondary!=='raw') j.content = await j.content[secondary]()
     return j;
   }
   abs(path) {
@@ -47,8 +47,8 @@ export class fs {
       .replace(/\/$/, '')
       .replaceAll(' ','_');
   }
-  async get(path) {
-    return await this._nav(path);
+  async get(path, type='arrayBuffer') {
+    return await this._nav(path, 'get', type);
   }
   async set(path, content) {
     await this._nav(path, 'set', content);

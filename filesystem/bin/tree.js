@@ -1,5 +1,5 @@
 if (!args[0]) {
-  window.consoleprint('Select option, save/load', true);
+  window.consoleOut('Select option, save/load', true);
 } else {
   if (args[0]==='save') {
     let a = document.createElement('a');
@@ -25,6 +25,6 @@ if (!args[0]) {
     };
     file.click();
   } else {
-    window.consoleprint('Unknown option, save/load', true);
+    window.consoleOut('Unknown option, save/load', true);
   }
 }

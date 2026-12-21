@@ -1,31 +1,31 @@
 // Iports and setup
 import { fs } from './fs.js';
 
-window.consoleprint = (t,e)=>{if(e){console.error(t)}else{console.log(t)}};
-window.consoleclear = ()=>{};
-window.fshrunhook = ()=>{};
+window.consoleOut = (t,e)=>{if(e){console.error(t)}else{console.log(t)}};
+window.consoleClear = ()=>{};
+window.consoleInput = ()=>{};
 
-// Create fs and run tty
-consoleprint('Starting fs');
+// Create fs and shell
+window.consoleOut('Starting FS');
 const FS = new fs();
 window.FS = FS;
-consoleprint('File system setup finished');
+window.consoleOut('FS setup finished');
 try {
-  consoleprint('Starting fsh interpreter');
-  let args = [];
-  eval((await FS.get('#/fsh.js')).content);
+  window.consoleOut('Starting shell');
+  // Hack since we need itself to run itself
+  await Object.getPrototypeOf(async()=>{}).constructor('args', (await FS.get('#/fsh.js')).content)([]);
   try {
-    consoleclear();
-    consoleprint('Running tty');
-    window.fshrunhook('tty');
+    let result = await window.consoleInput('tty');
+    if (result[0]!==0) throw new Error('Failed tty');
     try {
-      window.fshrunhook('dt');
+      result = await window.consoleInput('dt');
+      if (result[0]!==0) throw new Error('Failed dt');
     } catch(err) {
-      consoleprint('Could not load desktop', true);
+      window.consoleOut('Could not load desktop', true);
     }
   } catch(err) {
-    console.error('Fatal, cannot start tty', true);
+    window.consoleOut('Fatal, cannot start tty', true);
   }
 } catch(err) {
-  consoleprint('Fatal, cannot start interpreter', true);
+  window.consoleOut('Fatal, cannot start shell', true);
 }

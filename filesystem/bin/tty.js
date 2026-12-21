@@ -41,11 +41,11 @@ p.err {
 </style>
 <code></code>
 <input autocapitalize="off" name="command">`;
-window.consoleprint=(text, error)=>{
+window.consoleOut=(text, error)=>{
   if(error){console.error(text)}else{console.log(text)};
   document.querySelector('code').innerHTML += '<p'+(error?' class="err">':'>')+text.toString().replaceAll('<','&lt;')+'</p>';
 }
-window.consoleclear=(text)=>{
+window.consoleClear=(text)=>{
   Array.from(document.querySelectorAll('code p:not(.e)')).forEach(e=>e.remove());
 }
 let io = document.querySelector('input');
@@ -54,13 +54,13 @@ let last = '';
 io.onkeyup=(evt)=>{
   if (evt.key === 'Enter') {
     io.value = io.value.trim();
-    window.consoleprint('> '+io.value);
+    window.consoleOut('> '+io.value);
     if (io.value==='') return;
-    window.fshrunhook(io.value);
+    window.consoleInput(io.value);
     last = io.value;
     io.value = '';
   } else if (evt.key === 'ArrowUp') {
     if (io.value === '') io.value = last;
   }
 }
-consoleprint('Running tty mode');
+consoleOut('Running tty mode');

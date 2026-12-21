@@ -244,7 +244,7 @@ dialog {
   <span style="display:block;flex:1;"></span>
   <button inert id="time"></button>
 </div>`;
-window.consoleprint = (txt,err)=>{
+window.consoleOut = (txt,err)=>{
   console[err?'error':'log'](txt);
   let permissions = JSON.parse(FS.get('@/permissions.json'));
   window.openapps.forEach(app=>{
@@ -257,7 +257,7 @@ window.consoleprint = (txt,err)=>{
     }, '*');
   });
 };
-window.consoleclear = ()=>{
+window.consoleClear = ()=>{
   let permissions = JSON.parse(FS.get('@/permissions.json'));
   window.openapps.forEach(app=>{
     if (!permissions.commands.includes(app.app)) return;
@@ -473,7 +473,7 @@ button {
         if (evt.data.action==='get') response.data = h;
         iframe.contentWindow.postMessage(response, '*');
       } else if (type==='cmd'&&permissions.commands.includes(id)) {
-        window.fshrunhook(evt.data.command);
+        window.consoleInput(evt.data.command);
       }
     }
     window.openapps[window.openapps.findIndex(app=>app.pid===processid)].handler = handler;
@@ -518,14 +518,14 @@ button {
       command: cmd
     }, '*');
   };
-  window.consoleprint = ()=>{};
-  window.consoleclear = ()=>{};
+  window.consoleOut = ()=>{};
+  window.consoleClear = ()=>{};
   window.addEventListener('message', (evt)=>{
     if (evt.data.type!=='cmd') return;
     if (evt.data.action==='clear') {
-      window.consoleclear();
+      window.consoleClear();
     } else {
-      window.consoleprint(evt.data.content, evt.data.err);
+      window.consoleOut(evt.data.content, evt.data.err);
     }
   });
 </script>`;
@@ -703,4 +703,4 @@ window.updateDesktop();
 window.interval = setInterval(()=>{
   window.updateDesktop();
 }, 400);
-window.consoleprint('Loaded desktop');
+window.consoleOut('Loaded desktop');

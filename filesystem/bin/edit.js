@@ -1,5 +1,5 @@
 if (!args[0]) {
-  window.consoleprint('Must pass path', true);
+  window.consoleOut('Must pass path', true);
 } else {
   let file = '';
   let run = true;
@@ -10,13 +10,13 @@ if (!args[0]) {
     if (err.message.includes('Missing directory/file')) {
       file = '';
     } else {
-      window.consoleprint(err.message, true);
+      window.consoleOut(err.message, true);
       run = false;
     }
   }
   if (run) {
     let max = file.split('\n').length.toString().length;
-    window.consoleprint(file.split('\n').map((f,i)=>`${(i+1).toString().padStart(max, ' ')} ${f}`).join('\n'));
-    window.consoleprint('Uhhh unfinished :D');
+    window.consoleOut(file.split('\n').map((f,i)=>`${(i+1).toString().padStart(max, ' ')} ${f}`).join('\n'));
+    window.consoleOut('Uhhh unfinished :D');
   }
 }

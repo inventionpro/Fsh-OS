@@ -554,11 +554,11 @@ const terminal = {
     <span></span>
     <input autocapitalize="off" name="command">
     <script>
-      window.consoleprint=(text, error)=>{
+      window.consoleOut=(text, error)=>{
         document.querySelector('span').innerHTML += '<span'+(error?' class="err">':'>')+text.toString().replaceAll('<','&lt;')+'</span>';
         document.querySelector('span').scrollTop = document.querySelector('span').scrollHeight;
       }
-      window.consoleclear=()=>{
+      window.consoleClear=()=>{
         Array.from(document.querySelectorAll('span span:not(.e)')).forEach(e=>e.remove());
       }
       let io = document.querySelector('input');
@@ -567,7 +567,7 @@ const terminal = {
       io.onkeyup=(evt)=>{
         if (evt.key === 'Enter') {
           io.value = io.value.trim();
-          window.consoleprint('> '+io.value, false);
+          window.consoleOut('> '+io.value, false);
           if (io.value==='') return;
           window.runCommand(io.value);
           last = io.value;

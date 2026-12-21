@@ -5,8 +5,8 @@ try {
   if (Array.isArray(ff)) {
     ff = ff.map(f=>'| '+f).join('\n');
   }
-  window.consoleprint(v);
-  window.consoleprint(ff);
+  window.consoleOut(v);
+  window.consoleOut(ff);
 } catch(err) {
-  window.consoleprint(err, true);
+  window.consoleOut(err, true);
 }
