@@ -61,7 +61,7 @@ async function runCommand(input) {
     }
     let args = lists[i].args;
     if (lists[i].type==='p') args = args.concat(current.slice(1));
-    current = await AsyncFunction('args', code)(args);
+    current = await asyncFunction('args', code)(args);
     flags = current[0];
   }
   return current;
