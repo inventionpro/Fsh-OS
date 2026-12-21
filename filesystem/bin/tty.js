@@ -64,3 +64,4 @@ io.onkeyup=(evt)=>{
   }
 }
 consoleOut('Running tty mode');
+return [0];
