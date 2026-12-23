@@ -246,14 +246,14 @@ dialog {
 </div>`;
 window.consoleOut = async(txt,err)=>{
   console[err?'error':'log'](txt);
-  let permissions = JSON.parse(await FS.get('@/permissions.json', 'text'));
+  let permissions = JSON.parse((await FS.get('@/permissions.json', 'text')).content);
   window.openapps.forEach(app=>{
     if (!permissions.commands.includes(app.app)) return;
     app.iframe.contentWindow.postMessage({ type: 'cmd', action: 'send', content: txt, err }, '*');
   });
 };
-window.consoleClear = ()=>{
-  let permissions = JSON.parse(FS.get('@/permissions.json'));
+window.consoleClear = async()=>{
+  let permissions = JSON.parse((await FS.get('@/permissions.json', 'text')).content);
   window.openapps.forEach(app=>{
     if (!permissions.commands.includes(app.app)) return;
     app.iframe.contentWindow.postMessage({ type: 'cmd', action: 'clear' }, '*');
@@ -266,7 +266,7 @@ window.openapps = [];
 window.topAppZ = 0;
 window.openApp = async(id, attributes={})=>{
   let processid = Math.floor(Math.random()*0xFFFFFF).toString(16);
-  let info = JSON.parse(await FS.get(`#/apps/${id}.app`, 'text'));
+  let info = JSON.parse((await FS.get(`#/apps/${id}.app`, 'text')).content);
   window.openapps.push({ pid: processid, app: id });
   window.showOpenApps();
   let app = document.createElement('div');
@@ -435,7 +435,7 @@ button {
   background: currentColor;
 }
 </style>`;
-  let permissions = JSON.parse(await FS.get('@/permissions.json', 'text'));
+  let permissions = JSON.parse((await FS.get('@/permissions.json', 'text')).content);
   if (!permissions.unsandboxed.includes(id)) {
     iframe.setAttribute('sandbox', 'allow-downloads allow-modals allow-pointer-lock allow-presentation allow-scripts');
     let geolocation = permissions.geolocation.includes(id)?'geolocation; ':"geolocation 'none'; ";
@@ -452,15 +452,15 @@ button {
       } else if (type==='fs'&&permissions.fs.includes(id)) {
         if (!['get','set','delete'].includes(evt.data.action)) return;
         if (!permissions.fs_protected.includes(id)) {
-          let abspath = window.FS.abs(evt.data.path);
+          let abspath = FS.abs(evt.data.path);
           if (permissions.protected.includes(abspath)) return;
           if ((/\/bin\/apps\/[^/]*?\.app/).test(abspath)&&permissions.fs_protected.includes(abspath.match(/apps\/([^\/]*?)\.app/)[1])) return;
         };
         let args = [evt.data.path];
         if (evt.data.action!=='delete') args.push(evt.data.data);
-        let h = await window.FS[evt.data.action](...args);
+        let h = await FS[evt.data.action](...args);
         let response = { type: 'fs', action: evt.data.action, path: evt.data.path };
-        if (evt.data.action==='get') response.data = h;
+        if (evt.data.action==='get') response.data = h.content;
         iframe.contentWindow.postMessage(response, '*');
       } else if (type==='cmd'&&permissions.commands.includes(id)) {
         window.consoleInput(evt.data.command);
@@ -531,7 +531,7 @@ window.closeapp = (id)=>{
   window.showOpenApps();
 };
 window.openfile = async(file)=>{
-  let openers = JSON.parse(await FS.get('@/openers.json', 'text'));
+  let openers = JSON.parse((await FS.get('@/openers.json', 'text')).content);
   let ext = file.split('.')[1];
   if (!openers[ext]) ext = '@';
   if (openers[ext].length===1) {
@@ -541,19 +541,19 @@ window.openfile = async(file)=>{
     selector.showModal();
     selector.querySelector('span').innerText = file;
     selector.querySelector('div').innerHTML = await Promise.all(openers[ext]
-      .map(async(app)=>JSON.parse(await FS.get(`#/apps/${app}.app`,'text'))))
+      .map(async(app)=>JSON.parse((await FS.get(`#/apps/${app}.app`,'text')).content)))
       .map(app=>`<button onclick="window.openApp('${app.id}', { file: '${file}' });document.getElementById('selector').close()"><img src="${app.icon}" width="50" height="50" aria-hidden="true">${app.name}</button>`)
       .join('');
   }
 };
 window.setDesktop = async()=>{
   let desk = document.getElementById('desktop');
-  let desktop = JSON.parse(await FS.get('@/desktop.json', 'text')).desktop;
+  let desktop = JSON.parse((await FS.get('@/desktop.json', 'text')).content).desktop;
   desk.style.setProperty('--rows', desktop.rows);
   desk.style.setProperty('--columns', desktop.columns);
   desk.innerHTML = Array.from({ length: desktop.rows*desktop.columns }).map((_,i)=>`<div class="cell" n="${i}"></div>`).join('');
   desktop.apps.forEach(async(ae)=>{
-    let app = JSON.parse(await FS.get(`#/apps/${ae.id}.app`, 'text'));
+    let app = JSON.parse((await FS.get(`#/apps/${ae.id}.app`, 'text').content));
     document.querySelector(`#desktop div.cell[n="${(ae.x+ae.y*desktop.columns)}"]`).innerHTML = `<div class="app new" draggable="true">
   <img src="${app.icon??'./media/app/default.svg'}">
   <span>${app.name}</span>
@@ -597,9 +597,9 @@ window.setSearch = ()=>{
     document.getElementById('search').style.display = '';
   };
   document.querySelector('#search input').oninput = async(evt)=>{
-    if (JSON.stringify(appindex)!==JSON.stringify(await FS.get('#/apps', 'text'))) {
-      appindex = await window.FS.get('#/apps', text);
-      apps = await Promise.all(appindex.map(async(app)=>JSON.parse(await FS.get('#/apps/'+app, 'text'))));
+    if (JSON.stringify(appindex)!==JSON.stringify((await FS.get('#/apps')).content)) {
+      appindex = (await FS.get('#/apps')).content;
+      apps = await Promise.all(Object.keys(appindex).map(async(app)=>JSON.parse((await FS.get('#/apps/'+app, 'text')).content)));
     }
     let query = document.querySelector('#search input').value.toLowerCase();
     document.querySelector('#search div').innerHTML = apps
@@ -613,14 +613,14 @@ window.setSearch = ()=>{
 window.showOpenApps = ()=>{
   let apps = new Set();
   window.openapps.forEach(app=>apps.add(app.app));
-  document.getElementById('open-apps').innerHTML = Array.from(apps).map(app=>`<button onclick="document.getElementById('a-${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="${JSON.parse(FS.tree.bin.apps[app+'.app']).icon}" draggable="false"></button>`).join('');
+  document.getElementById('open-apps').innerHTML = Array.from(apps).map(app=>`<button onclick="document.getElementById('a-${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="${JSON.parse(FS.tree.bin.content.apps.content[app+'.app']).icon}" draggable="false"></button>`).join('');
 }
 window.lastDesktop = '';
 window.lastBackground = '';
 window.lastBackgroundURL = '';
 window.lastBarOptions = '';
 window.updateDesktop = async()=>{
-  let desktop = JSON.parse(await FS.get('@/desktop.json', 'text'));
+  let desktop = JSON.parse((await FS.get('@/desktop.json', 'text')).content);
   let app = document.getElementById('app');
 
   if (window.lastDesktop!==desktop.desktop.rows+'-'+desktop.desktop.columns) {
@@ -647,7 +647,7 @@ window.updateDesktop = async()=>{
         app.style.setProperty('--bg', '#181818');
         break;
       case 'file':
-        window.lastBackgroundURL = URL.createObjectURL(await window.FS.get(bg.value, 'raw'));
+        window.lastBackgroundURL = URL.createObjectURL((await window.FS.get(bg.value, 'raw')).content);
         app.style.background = `url(${window.lastBackgroundURL}) center / cover no-repeat`;
         app.style.setProperty('--bg', '#181818');
         break;
