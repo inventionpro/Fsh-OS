@@ -691,8 +691,12 @@ window.updateDesktop = ()=>{
     .replaceAll('%-S',date.getSeconds())
     .replaceAll('%d',(date.getDay()+1).toString().padStart(2, '0'))
     .replaceAll('%-d',date.getDay()+1)
+    .replaceAll('%a',new Intl.DateTimeFormat(navigator.language,{weekday:'short'}).format(date))
+    .replaceAll('%A',new Intl.DateTimeFormat(navigator.language,{weekday:'long'}).format(date))
     .replaceAll('%m',(date.getMonth()+1).toString().padStart(2, '0'))
     .replaceAll('%-m',date.getMonth()+1)
+    .replaceAll('%b',new Intl.DateTimeFormat(navigator.language,{month:'short'}).format(date))
+    .replaceAll('%B',new Intl.DateTimeFormat(navigator.language,{month:'long'}).format(date))
     .replaceAll('%Y',date.getFullYear())
     .replaceAll('%y',date.getFullYear()%100);
 }

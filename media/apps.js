@@ -392,9 +392,13 @@ Syntax Example Description
 %-S      7     Second
 %d      02     Day (2-digit)
 %-d      2     Day
+%a     Mon     Day name
+%A    Monday   Day name (Full)
 %m      06     Month (2-digit)
 %-m      6     Month
-%Y      2026   Year (Full)
+%b     Jan     Month name
+%B   January   Month name (Full)
+%Y     2026    Year (Full)
 %y      26     Year (2-digit)</pre>
         </details>
       </div>
