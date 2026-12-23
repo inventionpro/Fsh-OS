@@ -441,7 +441,7 @@ button {
     let geolocation = permissions.geolocation.includes(id)?'geolocation; ':"geolocation 'none'; ";
     let usermedia = permissions.usermedia.includes(id)?'camera; microphone; ':"camera 'none'; microphone 'none'; ";
     iframe.setAttribute('allow', usermedia+geolocation+"autoplay; bluetooth; captured-surface-control; compute-pressure; cross-origin-isolated; deferred-fetch; deferred-fetch-minimal; display-capture; encrypted-media; fullscreen; gamepad; hid; local-fonts; midi; picture-in-picture; screen-wake-lock; serial; usb; web-share; xr-spatial-tracking; accelerometer 'none'; ambient-light-sensor 'none'; attribution-reporting 'none'; browsing-topics 'none'; ch-ua-high-entropy-values 'none'; gyroscope 'none'; identity-credentials-get 'none'; idle-detection 'none'; local-network 'none'; local-network-access 'none'; loopback-network 'none'; magnetometer 'none'; on-device-speech-recognition 'none'; otp-credentials 'none'; payment 'none'; private-state-token-issuance 'none'; private-state-token-redemption 'none'; publickey-credentials-create 'none'; publickey-credentials-get 'none'; storage-access 'none'; summarizer 'none'; window-management 'none'");
-    function handler(evt) {
+    async function handler(evt) {
       if (evt.source!==iframe.contentWindow) return;
       if (!evt.data||!evt.data.type) return;
       let type = evt.data.type;
