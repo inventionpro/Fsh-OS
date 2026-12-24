@@ -15,4 +15,4 @@ try {
   return [1];
 }
 window.consoleOut(file.content);
-return [0];
+return [0, file.content];
