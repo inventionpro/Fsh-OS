@@ -441,7 +441,7 @@ window.openApp = async(id, attributes={})=>{
       if (evt.data.action!=='delete') args.push(evt.data.data);
       let h = await FS[evt.data.action](...args);
       let response = { type: 'fs', action: evt.data.action, path: evt.data.path };
-      if (evt.data.action==='get') response.data = h.content;
+      if (evt.data.action==='get') response.data = h;
       iframe.contentWindow.postMessage(response, '*');
     } else if (type==='cmd'&&permissions.commands.includes(id)) {
       window.consoleInput(evt.data.command);
