@@ -553,8 +553,8 @@ window.openfile = async(file)=>{
     let selector = document.getElementById('selector');
     selector.showModal();
     selector.querySelector('span').innerText = file;
-    selector.querySelector('div').innerHTML = await Promise.all(openers[ext]
-      .map(async(app)=>({ id: app, name: JSON.parse((await FS.get(`#/apps/${app}/meta.json`,'text')).content).name, icon: await toDataURI((await FS.get(`#/apps/${app}/icon.svg`,'raw')).content) })))
+    selector.querySelector('div').innerHTML = (await Promise.all(openers[ext]
+      .map(async(app)=>({ id: app, name: JSON.parse((await FS.get(`#/apps/${app}/meta.json`,'text')).content).name, icon: await toDataURI((await FS.get(`#/apps/${app}/icon.svg`,'raw')).content) }))))
       .map(app=>`<button onclick="window.openApp('${app.id}', { file: '${file}' });document.getElementById('selector').close()"><img src="${app.icon}" width="50" height="50" aria-hidden="true">${app.name}</button>`)
       .join('');
   }
@@ -628,8 +628,8 @@ window.setSearch = ()=>{
 window.showOpenApps = async()=>{
   let apps = new Set();
   window.openapps.forEach(app=>apps.add(app.app));
-  document.getElementById('open-apps').innerHTML = await Promise.all(Array.from(apps)
-    .map(async(app)=>`<button onclick="document.getElementById('a-${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="${await toDataURI((await FS.get(`#/apps/${app}/icon.svg`, 'raw')).content)}" draggable="false"></button>`))
+  document.getElementById('open-apps').innerHTML = (await Promise.all(Array.from(apps)
+    .map(async(app)=>`<button onclick="document.getElementById('a-${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="${await toDataURI((await FS.get(`#/apps/${app}/icon.svg`, 'raw')).content)}" draggable="false"></button>`)))
     .join('');
 }
 window.lastDesktop = '';
