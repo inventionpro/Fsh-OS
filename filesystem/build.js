@@ -4,8 +4,8 @@ let root = import.meta.dirname;
 
 // General type, not exact
 function inferType(name) {
-  if ((/\.(txt|js|json)$/i).test(name)) return 'text/plain';
-  if ((/\.(png|jpg|jpeg|webp|gif|avif)$/i).test(name)) return 'image/png';
+  if ((/\.(txt|js|json|css|html)$/i).test(name)) return 'text/plain';
+  if ((/\.(png|jpg|jpeg|webp|gif|avif|svg)$/i).test(name)) return 'image/png';
   return 'application/octet-stream';
 }
 
