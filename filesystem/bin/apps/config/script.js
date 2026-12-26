@@ -1,7 +1,7 @@
 document.querySelectorAll('button[data-tab]').forEach(btn=>{
   btn.onclick = ()=>{
     document.querySelectorAll('div[data-tab]').forEach(page=>page.style.display='none');
-    document.querySelector('div[data-tab="'+btn.getAttribute('data-tab')+'"]').style.display = '';
+    document.querySelector(`div[data-tab="${btn.getAttribute('data-tab')}"]`).style.display = '';
   };
 });
 // Style
@@ -10,8 +10,8 @@ let cols = document.getElementById('cols');
 let type = document.getElementById('bg-type');
 let val = document.getElementById('bg-val');
 let time = document.getElementById('time');
-window.FS.get('@/desktop.json').then(data=>{
-  data = JSON.parse(data);
+FS.get('@/desktop.json', 'text').then(data=>{
+  data = JSON.parse(data.content);
   rows.value = data.desktop.rows;
   cols.value = data.desktop.columns;
   type.value = data.background.type;
@@ -23,7 +23,7 @@ window.FS.get('@/desktop.json').then(data=>{
     if (debounce) clearTimeout(debounce);
     debounce = setTimeout(()=>{
       debounce = null;
-      window.FS.set('@/desktop.json', JSON.stringify(data));
+      FS.set('@/desktop.json', JSON.stringify(data));
     }, 200);
   }
   rows.onchange = cols.onchange = ()=>{
@@ -46,8 +46,8 @@ window.FS.get('@/desktop.json').then(data=>{
 });
 // Openers
 window.removeOpener = (type, app)=>{
-  FS.get('@/openers.json').then(data=>{
-    data = JSON.parse(data);
+  FS.get('@/openers.json', 'text').then(data=>{
+    data = JSON.parse(data.content);
     data[type] = data[type].filter(ap=>ap!==app);
     if (data[type].length<1&&type!=='@') delete data[type];
     FS.set('@/openers.json', JSON.stringify(data)).then(window.showOpener);
@@ -56,15 +56,15 @@ window.removeOpener = (type, app)=>{
 window.addOpener = (type)=>{
   let op = prompt('App id');
   if (!op) return;
-  FS.get('@/openers.json').then(data=>{
-    data = JSON.parse(data);
+  FS.get('@/openers.json', 'text').then(data=>{
+    data = JSON.parse(data.content);
     data[type].push(op);
     FS.set('@/openers.json', JSON.stringify(data)).then(window.showOpener);
   });
 };
 window.showOpener = ()=>{
-  FS.get('@/openers.json').then(data=>{
-    data = JSON.parse(data);
+  FS.get('@/openers.json', 'text').then(data=>{
+    data = JSON.parse(data.content);
     document.querySelector('div[data-tab="openers"]').innerHTML = Object.entries(data)
       .map(open=>`<details><summary>${open[0]==='@'?'Default':open[0]}<button class="add" onclick="window.addOpener('${open[0]}')">+</button></summary>${open[1].map(app=>`<button onclick="window.removeOpener('${open[0]}','${app}')">${app}</button>`).join('')}</details>`)
       .join('');
@@ -73,15 +73,15 @@ window.showOpener = ()=>{
 window.showOpener();
 // Perms
 window.removePerm = (type, app)=>{
-  FS.get('@/permissions.json').then(data=>{
-    data = JSON.parse(data);
+  FS.get('@/permissions.json', 'text').then(data=>{
+    data = JSON.parse(data.content);
     data[type] = data[type].filter(ap=>ap!==app);
     FS.set('@/permissions.json', JSON.stringify(data)).then(window.showPerm);
   });
 };
 window.addPerm = (type)=>{
-  FS.get('@/permissions.json').then(data=>{
-    data = JSON.parse(data);
+  FS.get('@/permissions.json', 'text').then(data=>{
+    data = JSON.parse(data.content);
     let val;
     if (type==='protected') {
       val = FS.abs(prompt('Path'));
@@ -94,8 +94,8 @@ window.addPerm = (type)=>{
   });
 };
 window.showPerm = ()=>{
-  FS.get('@/permissions.json').then(data=>{
-    data = JSON.parse(data);
+  FS.get('@/permissions.json', 'text').then(data=>{
+    data = JSON.parse(data.content);
     document.querySelector('div[data-tab="perms"]').innerHTML = Object.entries(data)
       .map(perm=>`<details><summary>${perm[0]}<button class="add" onclick="window.addPerm('${perm[0]}')">+</button></summary>${perm[1].map(app=>`<button onclick="window.removePerm('${perm[0]}','${app}')">${app}</button>`).join('')}</details>`)
       .join('');

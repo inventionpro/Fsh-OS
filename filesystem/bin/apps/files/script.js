@@ -6,19 +6,21 @@ function showTop() {
 }
 showTop();
 
-async function traverse(path, set=false) {
-  let data = await window.FS.get(path);
-  data = data.filter(subpath=>!subpath.includes('.'));
-  for (let i=0; i<data.length; i++) {
-    data[i] = await traverse(path+(path!=='/'?'/':'')+data[i]);
-  }
+async function traverse(path) {
+  let data = (await FS.get(path)).content;
+  let inner = Object.entries(data)
+    .filter(node=>node[1].type==='folder');
   let n = path.split('/').slice(-1)[0];
-  let inner = `<button onclick="current='${path}';showTop();showContents();">${n.length?n:'/'}</button>`;
-  if (data.length) inner = '<details><summary>'+inner+'</summary>'+data.join('')+'</details>';
-  if (!set) return inner;
-  document.getElementById('folders').innerHTML = inner;
+  let content = `<button onclick="current='${path}';showTop();showContents();">${n.length?n:'/'}</button>`;
+  if (inner.length<1) {
+    return content;
+  } else {
+    inner = await Promise.all(inner.map(node=>traverse(path+(path==='/'?'':'/')+node[0])));
+    return `<details><summary>${content}</summary>${inner.join('')}</details>`;
+  }
 }
-traverse('/', true);
+traverse('/').then(content=>{ document.getElementById('folders').innerHTML = content });
+
 function entryClick(f) {
   if (f.includes('.')) {
     window.openFile(current+'/'+f);

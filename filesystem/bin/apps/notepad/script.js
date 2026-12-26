@@ -1,15 +1,20 @@
-let file;
+let file, type;
 if (window.startAttributes&&window.startAttributes.file) {
-  file = window.startAttributes.file;
-  document.querySelector('span').innerText = file;
-  window.FS.get(file).then(data=>{
-    document.querySelector('textarea').value = data;
+  FS.get(file, 'raw').then(data=>{
+    if (data.type!=='file') return;
+    type = data.content.type;
+    file = window.startAttributes.file;
+    document.querySelector('span').innerText = file;
+    data.content.text().then(text=>{
+      document.querySelector('textarea').value = text;
+    });
   });
 }
 document.querySelector('button').onclick = ()=>{
   if (!file) {
     file = prompt('File path');
+    if (!file) return;
     document.querySelector('span').innerText = file;
   }
-  window.FS.set(file, document.querySelector('textarea').value);
+  FS.set(file, new Blob([document.querySelector('textarea').value], { type: type||'text/plain' }));
 };

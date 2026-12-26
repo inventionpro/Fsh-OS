@@ -1,12 +1,13 @@
 if (window.startAttributes&&window.startAttributes.file) {
   document.querySelector('p').style.display = 'none';
-  window.FS.get(window.startAttributes.file).then(data=>{
-    let supertype = data?.type?.split('/')[0];
-    if (!data.type||!['image','video'].includes(supertype)) {
+  FS.get(window.startAttributes.file, 'raw').then(data=>{
+    if (!data) return;
+    let supertype = data.content.type.split('/')[0];
+    if (data.type!=='file'||!['image','video'].includes(supertype)) {
       document.querySelector('span').style.display = '';
       return;
     }
-    let url = URL.createObjectURL(data);
+    let url = URL.createObjectURL(data.content);
     switch(supertype) {
       case 'image':
         document.querySelector('img').style.display = '';
