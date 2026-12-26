@@ -1,0 +1,69 @@
+let current = '/home';
+let main = document.getElementById('main');
+
+function showTop() {
+  document.getElementById('path').innerText = (current.length?'':'/') + current;
+}
+showTop();
+
+async function traverse(path, set=false) {
+  let data = await window.FS.get(path);
+  data = data.filter(subpath=>!subpath.includes('.'));
+  for (let i=0; i<data.length; i++) {
+    data[i] = await traverse(path+(path!=='/'?'/':'')+data[i]);
+  }
+  let n = path.split('/').slice(-1)[0];
+  let inner = `<button onclick="current='${path}';showTop();showContents();">${n.length?n:'/'}</button>`;
+  if (data.length) inner = '<details><summary>'+inner+'</summary>'+data.join('')+'</details>';
+  if (!set) return inner;
+  document.getElementById('folders').innerHTML = inner;
+}
+traverse('/', true);
+function entryClick(f) {
+  if (f.includes('.')) {
+    window.openFile(current+'/'+f);
+  } else {
+    current += '/'+f;
+    showTop();
+    showContents();
+  }
+}
+function showContents() {
+  window.FS.get(current).then(data=>{
+    main.innerHTML = data
+      .toSorted((a,b)=>b.includes('.')^a.includes('.')?a.includes('.')-b.includes('.'):a.localeCompare(b))
+      .map(f=>`<button onclick="entryClick('${f}')">${f.includes('.')?'':'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256"><path d="M0 39C0 27.9543 8.95431 19 20 19H98.4851C103.925 19 109.131 21.2163 112.902 25.1378L126.098 38.8622C129.869 42.7837 135.075 45 140.515 45H236C247.046 45 256 53.9543 256 65V217C256 228.046 247.046 237 236 237H20C8.95431 237 0 228.046 0 217V39Z"/></svg> '}${f}</button>`)
+      .join('');
+  });
+}
+showContents();
+
+function showCreateInput(val) {
+  main.insertAdjacentHTML('afterbegin', '<input>');
+  let input = main.querySelector('input');
+  input.value = val?.name??'newfile.txt';
+  input.focus();
+  input.setSelectionRange(0, input.value.indexOf('.'));
+  let createFile = async()=>{
+    let path = current+'/'+input.value;
+    if (val&&path.includes('.')) {
+      let con = await val[val.type.startsWith('text/')?'text':'arrayBuffer']();
+      con = new Blob([con], { type: val.type });
+      await window.FS.set(path, con);
+    }
+    showContents();
+  };
+  input.onkeyup = (evt)=>{
+    if (evt.key==='Enter') createFile();
+  };
+  input.onblur = createFile;
+}
+document.getElementById('create').onclick = ()=>{
+  showCreateInput();
+};
+document.getElementById('upload-in').onchange = (evt)=>{
+  let file = evt.target.files[0];
+  evt.target.value = '';
+  if (!file) return;
+  showCreateInput(file);
+};

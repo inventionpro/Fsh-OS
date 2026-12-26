@@ -1,4 +1,5 @@
 if (window.interval) clearInterval(window.interval);
+
 document.getElementById('app').innerHTML = `<style>
 body, #app {
   position: relative;
@@ -402,10 +403,45 @@ window.openApp = async(id, attributes={})=>{
   };
   // Inner
   window.openapps[window.openapps.findIndex(app=>app.pid===processid)].iframe = iframe;
-  let prepend = `<script>
-  window.startAttributes = ${JSON.stringify(attributes||{})};
-</script>
-<style>
+  let permissions = JSON.parse((await FS.get('@/permissions.json', 'text')).content);
+  if (!permissions.unsandboxed.includes(id)) {
+    iframe.setAttribute('sandbox', 'allow-downloads allow-modals allow-pointer-lock allow-presentation allow-scripts');
+    let geolocation = permissions.geolocation.includes(id)?'geolocation; ':"geolocation 'none'; ";
+    let usermedia = permissions.usermedia.includes(id)?'camera; microphone; ':"camera 'none'; microphone 'none'; ";
+    iframe.setAttribute('allow', usermedia+geolocation+"autoplay; bluetooth; captured-surface-control; compute-pressure; cross-origin-isolated; deferred-fetch; deferred-fetch-minimal; display-capture; encrypted-media; fullscreen; gamepad; hid; local-fonts; midi; picture-in-picture; screen-wake-lock; serial; usb; web-share; xr-spatial-tracking; accelerometer 'none'; ambient-light-sensor 'none'; attribution-reporting 'none'; browsing-topics 'none'; ch-ua-high-entropy-values 'none'; gyroscope 'none'; identity-credentials-get 'none'; idle-detection 'none'; local-network 'none'; local-network-access 'none'; loopback-network 'none'; magnetometer 'none'; on-device-speech-recognition 'none'; otp-credentials 'none'; payment 'none'; private-state-token-issuance 'none'; private-state-token-redemption 'none'; publickey-credentials-create 'none'; publickey-credentials-get 'none'; storage-access 'none'; summarizer 'none'; window-management 'none'");
+  }
+  async function handler(evt) {
+    if (evt.source!==iframe.contentWindow) return;
+    if (!evt.data||!evt.data.type) return;
+    let type = evt.data.type;
+    if (type==='close') {
+      window.closeapp(processid);
+    } else if (type==='openFile') {
+      window.openfile(evt.data.path);
+    } else if (type==='fs'&&permissions.fs.includes(id)) {
+      if (!['get','set','delete'].includes(evt.data.action)) return;
+      if (!permissions.fs_protected.includes(id)) {
+        let abspath = FS.abs(evt.data.path);
+        if (permissions.protected.includes(abspath)) return;
+        if ((/\/bin\/apps\/[^/]*?\.app/).test(abspath)&&permissions.fs_protected.includes(abspath.match(/apps\/([^\/]*?)\.app/)[1])) return;
+      };
+      let args = [evt.data.path];
+      if (evt.data.action!=='delete') args.push(evt.data.data);
+      let h = await FS[evt.data.action](...args);
+      let response = { type: 'fs', action: evt.data.action, path: evt.data.path };
+      if (evt.data.action==='get') response.data = h.content;
+      iframe.contentWindow.postMessage(response, '*');
+    } else if (type==='cmd'&&permissions.commands.includes(id)) {
+      window.consoleInput(evt.data.command);
+    }
+  }
+  window.openapps[window.openapps.findIndex(app=>app.pid===processid)].handler = handler;
+  window.addEventListener('message', handler);
+  prepend+info.html
+  iframe.setAttribute('srcdoc', `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <style>
 body {
   font-family: Lexend, Arial, sans-serif;
   color: #ddd;
@@ -414,10 +450,7 @@ body {
   margin: 0px;
   overflow: hidden;
 }
-svg {
-  fill: currentColor;
-  outline: currentColor;
-}
+svg { fill: currentColor; outline: currentColor; }
 button {
   cursor: pointer;
   font-family: inherit;
@@ -426,94 +459,63 @@ button {
   border: none;
   transition: background 250ms;
 }
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-thumb {
-  border-radius: 8px;
-  background: currentColor;
-}
-</style>`;
-  let permissions = JSON.parse((await FS.get('@/permissions.json', 'text')).content);
-  if (!permissions.unsandboxed.includes(id)) {
-    iframe.setAttribute('sandbox', 'allow-downloads allow-modals allow-pointer-lock allow-presentation allow-scripts');
-    let geolocation = permissions.geolocation.includes(id)?'geolocation; ':"geolocation 'none'; ";
-    let usermedia = permissions.usermedia.includes(id)?'camera; microphone; ':"camera 'none'; microphone 'none'; ";
-    iframe.setAttribute('allow', usermedia+geolocation+"autoplay; bluetooth; captured-surface-control; compute-pressure; cross-origin-isolated; deferred-fetch; deferred-fetch-minimal; display-capture; encrypted-media; fullscreen; gamepad; hid; local-fonts; midi; picture-in-picture; screen-wake-lock; serial; usb; web-share; xr-spatial-tracking; accelerometer 'none'; ambient-light-sensor 'none'; attribution-reporting 'none'; browsing-topics 'none'; ch-ua-high-entropy-values 'none'; gyroscope 'none'; identity-credentials-get 'none'; idle-detection 'none'; local-network 'none'; local-network-access 'none'; loopback-network 'none'; magnetometer 'none'; on-device-speech-recognition 'none'; otp-credentials 'none'; payment 'none'; private-state-token-issuance 'none'; private-state-token-redemption 'none'; publickey-credentials-create 'none'; publickey-credentials-get 'none'; storage-access 'none'; summarizer 'none'; window-management 'none'");
-    async function handler(evt) {
-      if (evt.source!==iframe.contentWindow) return;
-      if (!evt.data||!evt.data.type) return;
-      let type = evt.data.type;
-      if (type==='close') {
-        window.closeapp(processid);
-      } else if (type==='openFile') {
-        window.openfile(evt.data.path);
-      } else if (type==='fs'&&permissions.fs.includes(id)) {
-        if (!['get','set','delete'].includes(evt.data.action)) return;
-        if (!permissions.fs_protected.includes(id)) {
-          let abspath = FS.abs(evt.data.path);
-          if (permissions.protected.includes(abspath)) return;
-          if ((/\/bin\/apps\/[^/]*?\.app/).test(abspath)&&permissions.fs_protected.includes(abspath.match(/apps\/([^\/]*?)\.app/)[1])) return;
-        };
-        let args = [evt.data.path];
-        if (evt.data.action!=='delete') args.push(evt.data.data);
-        let h = await FS[evt.data.action](...args);
-        let response = { type: 'fs', action: evt.data.action, path: evt.data.path };
-        if (evt.data.action==='get') response.data = h.content;
-        iframe.contentWindow.postMessage(response, '*');
-      } else if (type==='cmd'&&permissions.commands.includes(id)) {
-        window.consoleInput(evt.data.command);
-      }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { border-radius: 8px; background: currentColor; }
+${info.css}
+    </style>
+    <script>
+window.startAttributes = ${JSON.stringify(attributes||{})};
+function _sendAndAwaitFS(action, path, value) {
+  return new Promise((resolve)=>{
+    function manage(evt) {
+      if (evt.data.type!=='fs') return;
+      if (evt.data.action!==action) return;
+      if (evt.data.path!==path) return;
+      window.removeEventListener('message', manage);
+      resolve(action==='get'?evt.data.data:null);
     }
-    window.openapps[window.openapps.findIndex(app=>app.pid===processid)].handler = handler;
-    window.addEventListener('message', handler);
-    prepend+=`<script>
-  function _sendAndAwaitFS(action, path, value) {
-    return new Promise((resolve)=>{
-      function manage(evt) {
-        if (evt.data.type!=='fs') return;
-        if (evt.data.action!==action) return;
-        if (evt.data.path!==path) return;
-        window.removeEventListener('message', manage);
-        resolve(action==='get'?evt.data.data:null);
-      }
-      window.addEventListener('message', manage);
-      window.top.postMessage({
-        type: 'fs',
-        action: action,
-        path: path,
-        ...(action!=='delete'?{ data: value }:{})
-      }, '*');
-    });
-  }
-  window.FS = {
-    get: (path,type)=>_sendAndAwaitFS('get',path,type),
-    set: (path,value)=>_sendAndAwaitFS('set',path,value),
-    delete: async(path)=>_sendAndAwaitFS('delete',path)
-  };
-  window.openFile = (path)=>{
-    window.top.postMessage({ type: 'openFile', path }, '*');
-  };
-  window.close = ()=>{
-    window.top.postMessage({ type: 'close' }, '*');
-  };
-  window.runCommand = (cmd)=>{
-    window.top.postMessage({ type: 'cmd', command: cmd }, '*');
-  };
-  window.consoleOut = ()=>{};
-  window.consoleClear = ()=>{};
-  window.addEventListener('message', (evt)=>{
-    if (evt.data.type!=='cmd') return;
-    if (evt.data.action==='clear') {
-      window.consoleClear();
-    } else {
-      window.consoleOut(evt.data.content, evt.data.err);
-    }
+    window.addEventListener('message', manage);
+    window.top.postMessage({
+      type: 'fs',
+      action: action,
+      path: path,
+      ...(action!=='delete'?{ data: value }:{})
+    }, '*');
   });
-</script>`;
+}
+window.FS = {
+  get: (path,type)=>_sendAndAwaitFS('get',path,type),
+  set: (path,value)=>_sendAndAwaitFS('set',path,value),
+  delete: async(path)=>_sendAndAwaitFS('delete',path)
+};
+window.openFile = (path)=>{
+  window.top.postMessage({ type: 'openFile', path }, '*');
+};
+window.close = ()=>{
+  window.top.postMessage({ type: 'close' }, '*');
+};
+window.runCommand = (cmd)=>{
+  window.top.postMessage({ type: 'cmd', command: cmd }, '*');
+};
+window.consoleOut = ()=>{};
+window.consoleClear = ()=>{};
+window.addEventListener('message', (evt)=>{
+  if (evt.data.type!=='cmd') return;
+  if (evt.data.action==='clear') {
+    window.consoleClear();
+  } else {
+    window.consoleOut(evt.data.content, evt.data.err);
   }
-  iframe.setAttribute('srcdoc', prepend+info.html);
+});
+    </script>
+  </head>
+  <body>
+${info.html}
+    <script>
+${info.script}
+    </script>
+  </body>
+</html>`);
 }
 window.onblur = ()=>{
   setTimeout(()=>{
@@ -664,8 +666,8 @@ window.updateDesktop = async()=>{
   document.getElementById('time').innerText = desktop.bar.timeString
     .replaceAll('%H',date.getHours().toString().padStart(2, '0'))
     .replaceAll('%k',date.getHours())
-    .replaceAll('%I',(date.getHours()?date.getHours()%12:12).toString().padStart(2, '0'))
-    .replaceAll('%l',(date.getHours()?date.getHours()%12:12))
+    .replaceAll('%I', (date.getHours()%12||12).toString().padStart(2, '0'))
+    .replaceAll('%l', (date.getHours()%12||12))
     .replaceAll('%p',date.getHours()>=12?'PM':'AM')
     .replaceAll('%P',date.getHours()>=12?'pm':'am')
     .replaceAll('%M',date.getMinutes().toString().padStart(2, '0'))

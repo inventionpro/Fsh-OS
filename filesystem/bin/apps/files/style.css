@@ -1,0 +1,77 @@
+body {
+  display: flex;
+  flex-direction: column;
+}
+.t {
+  display: flex;
+  margin-bottom: 4px;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+#path {
+  flex: 1;
+}
+.t button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0px;
+  background-color: #0004;
+}
+.t button:first-of-type {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+.h {
+  display: flex;
+  height: 0px;
+  flex: 1;
+}
+#folders {
+  display: flex;
+  flex-direction: column;
+  width: 20%;
+  overflow: hidden auto;
+}
+#folders summary {
+  white-space: nowrap;
+}
+:not(#folders) > details {
+  margin-left: 4px;
+  padding-left: 4px;
+  border-left: 2px #222 solid;
+}
+#folders button {
+  padding: 1px 0px;
+  background-color: transparent;
+}
+#folders :not(summary) > button {
+  display: block;
+}
+#main {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.5rem;
+  background-color: #0004;
+  overflow: hidden auto;
+}
+#main button {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  background-color: transparent;
+}
+#main button:hover {
+  background-color: #0004;
+}
+#main input {
+  color: currentColor;
+  outline: none;
+  padding: 2px 5px;
+  border: 2px currentColor solid;
+  border-radius: 0.5rem;
+  background: none;
+}

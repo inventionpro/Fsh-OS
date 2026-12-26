@@ -1,0 +1,104 @@
+document.querySelectorAll('button[data-tab]').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('div[data-tab]').forEach(page=>page.style.display='none');
+    document.querySelector('div[data-tab="'+btn.getAttribute('data-tab')+'"]').style.display = '';
+  };
+});
+// Style
+let rows = document.getElementById('rows');
+let cols = document.getElementById('cols');
+let type = document.getElementById('bg-type');
+let val = document.getElementById('bg-val');
+let time = document.getElementById('time');
+window.FS.get('@/desktop.json').then(data=>{
+  data = JSON.parse(data);
+  rows.value = data.desktop.rows;
+  cols.value = data.desktop.columns;
+  type.value = data.background.type;
+  val.setAttribute('type', type.value==='color'?'color':'text');
+  val.value = data.background.value;
+  time.value = data.time.replaceAll('\\n','\\\\n');
+  let debounce;
+  function update() {
+    if (debounce) clearTimeout(debounce);
+    debounce = setTimeout(()=>{
+      debounce = null;
+      window.FS.set('@/desktop.json', JSON.stringify(data));
+    }, 200);
+  }
+  rows.onchange = cols.onchange = ()=>{
+    data.desktop.rows = rows.value;
+    data.desktop.columns = cols.value;
+    update();
+  };
+  type.onchange = ()=>{
+    val.setAttribute('type', type.value==='color'?'color':'text');
+  };
+  val.onchange = val.oninput = ()=>{
+    data.background.type = type.value;
+    data.background.value = val.value;
+    update();
+  };
+  time.onchange = ()=>{
+    data.time = time.value.replaceAll('\\\\n','\\n');
+    update();
+  };
+});
+// Openers
+window.removeOpener = (type, app)=>{
+  FS.get('@/openers.json').then(data=>{
+    data = JSON.parse(data);
+    data[type] = data[type].filter(ap=>ap!==app);
+    if (data[type].length<1&&type!=='@') delete data[type];
+    FS.set('@/openers.json', JSON.stringify(data)).then(window.showOpener);
+  });
+};
+window.addOpener = (type)=>{
+  let op = prompt('App id');
+  if (!op) return;
+  FS.get('@/openers.json').then(data=>{
+    data = JSON.parse(data);
+    data[type].push(op);
+    FS.set('@/openers.json', JSON.stringify(data)).then(window.showOpener);
+  });
+};
+window.showOpener = ()=>{
+  FS.get('@/openers.json').then(data=>{
+    data = JSON.parse(data);
+    document.querySelector('div[data-tab="openers"]').innerHTML = Object.entries(data)
+      .map(open=>`<details><summary>${open[0]==='@'?'Default':open[0]}<button class="add" onclick="window.addOpener('${open[0]}')">+</button></summary>${open[1].map(app=>`<button onclick="window.removeOpener('${open[0]}','${app}')">${app}</button>`).join('')}</details>`)
+      .join('');
+  });
+};
+window.showOpener();
+// Perms
+window.removePerm = (type, app)=>{
+  FS.get('@/permissions.json').then(data=>{
+    data = JSON.parse(data);
+    data[type] = data[type].filter(ap=>ap!==app);
+    FS.set('@/permissions.json', JSON.stringify(data)).then(window.showPerm);
+  });
+};
+window.addPerm = (type)=>{
+  FS.get('@/permissions.json').then(data=>{
+    data = JSON.parse(data);
+    let val;
+    if (type==='protected') {
+      val = FS.abs(prompt('Path'));
+    } else {
+      val = prompt('App id');
+    }
+    if (!val) return;
+    data[type].push(val);
+    FS.set('@/permissions.json', JSON.stringify(data)).then(window.showPerm);
+  });
+};
+window.showPerm = ()=>{
+  FS.get('@/permissions.json').then(data=>{
+    data = JSON.parse(data);
+    document.querySelector('div[data-tab="perms"]').innerHTML = Object.entries(data)
+      .map(perm=>`<details><summary>${perm[0]}<button class="add" onclick="window.addPerm('${perm[0]}')">+</button></summary>${perm[1].map(app=>`<button onclick="window.removePerm('${perm[0]}','${app}')">${app}</button>`).join('')}</details>`)
+      .join('');
+  });
+};
+window.showPerm();

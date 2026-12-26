@@ -1,0 +1,24 @@
+body {
+  display: flex;
+  flex-direction: column;
+}
+textarea {
+  flex: 1;
+  resize: none;
+  outline: none;
+}
+body, textarea {
+  font-family: Lexend, Arial;
+  color: white;
+  border-radius: 0.5rem;
+  background: none;
+}
+span {
+  font-size: 85%;
+  color: #bbb;
+}
+button {
+  margin: 2px;
+  border-radius: 0.25rem;
+  background-color: #fff4;
+}

@@ -1,0 +1,55 @@
+body {
+  display: flex;
+}
+side {
+  width: 25dvw;
+  padding: 5px;
+  box-sizing: border-box;
+}
+main {
+  flex: 1;
+  padding: 5px;
+  border-radius: 0.5rem;
+  background-color: #0004;
+  overflow-y: auto;
+}
+button {
+  width: 100%;
+  border-radius: 0.3rem;
+  background-color: #0000;
+}
+button:hover {
+  background-color: #0006;
+}
+input, select {
+  font-family: inherit;
+  color: currentColor;
+  border: 1px currentColor solid;
+  border-radius: 0.5rem;
+  background: none;
+}
+option {
+  color: #ddd;
+  background-color: #222;
+}
+input[type="number"] {
+  width: 6ch;
+}
+input[type="file"] {
+  width: 100%;
+  min-width: 0px;
+}
+.small {
+  font-size: 75%;
+}
+details {
+  width: fit-content;
+}
+[data-tab="openers"] button, [data-tab="perms"] button {
+  width: fit-content;
+}
+[data-tab="openers"] button:not(.add):hover, [data-tab="perms"] button:not(.add):hover {
+  text-decoration: line-through;
+  text-decoration-color: #d22d;
+  text-decoration-thickness: 2px;
+}

@@ -1,0 +1,51 @@
+<side>
+  <button data-tab="style">Appearance</button>
+  <button data-tab="openers">Openers</button>
+  <button data-tab="perms">Permissions</button>
+</side>
+<main>
+  <div data-tab="style">
+    <b>Desktop</b><br>
+    <label>Rows <input type="number" id="rows" min="1" max="80"></label>
+    <label>Columns <input type="number" id="cols" min="1" max="80"></label>
+    <br>
+    <label>Background <select id="bg-type">
+      <option value="color">Color</option>
+      <option value="url">URL</option>
+      <option value="file">File</option>
+    </select><br><input type="color" id="bg-val"></label>
+    <br>
+    <label>Time: <input id="time"></label>
+    <details>
+      <summary class="small">Time syntax</summary>
+      <pre style="margin:0">%k:%M             14:04
+%l:%M:%S %p       2:04:21 PM
+%k:%M:%S %d/%m/%Y 14:04:21 02/06/2026
+%I:%M%P %d/%m/%y  02:04pm 02/06/26
+
+Syntax Example Description
+%k       5     24 Hour
+%H      05     24 Hour (2-digit)
+%l       2     12 Hour
+%I      02     12 Hour (2-digit)
+%p      PM     AM/PM
+%P      pm     am/pm
+%M      04     Minute (2-digit)
+%-M      4     Minute
+%S      07     Second (2-digit)
+%-S      7     Second
+%d      02     Day (2-digit)
+%-d      2     Day
+%a     Mon     Day name
+%A    Monday   Day name (Full)
+%m      06     Month (2-digit)
+%-m      6     Month
+%b     Jan     Month name
+%B   January   Month name (Full)
+%Y     2026    Year (Full)
+%y      26     Year (2-digit)</pre>
+    </details>
+  </div>
+  <div data-tab="openers" style="display:none"></div>
+  <div data-tab="perms" style="display:none"></div>
+</main>

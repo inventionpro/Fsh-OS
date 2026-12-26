@@ -1,11 +1,9 @@
 import files from './files.js';
-import { default_apps } from './apps.js';
 
 let create = (owner, content)=>({ type: (content instanceof Blob?'file':'folder'), created: Date.now(), edited: Date.now(), owner, content });
 
 export class fs {
   constructor() {
-    files.bin.content.apps.content = default_apps;
     this.tree = files;
   }
   async _nav(path, action='', secondary='') {
