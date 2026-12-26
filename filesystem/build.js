@@ -2,11 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 let root = import.meta.dirname;
 
-// General type, not exact
+const typing = {
+  txt: 'text/plain',
+  html: 'text/html',
+  css: 'text/css',
+  js: 'text/javascript',
+  json: 'application/json',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  svg: 'image/svg+xml'
+};
 function inferType(name) {
-  if ((/\.(txt|js|json|css|html)$/i).test(name)) return 'text/plain';
-  if ((/\.(png|jpg|jpeg|webp|gif|avif|svg)$/i).test(name)) return 'image/png';
-  return 'application/octet-stream';
+  if (!name.includes('.')) return 'application/octet-stream';
+  return typing[name.split('.').slice(-1)[0]] || 'application/octet-stream';
 }
 
 let owners = JSON.parse(fs.readFileSync(path.join(root, 'owners.json'), { encoding: 'utf8' }));
