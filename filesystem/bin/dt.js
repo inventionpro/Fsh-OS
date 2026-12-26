@@ -572,9 +572,9 @@ window.setDesktop = async()=>{
   <img src="${icon}">
   <span>${name}</span>
 </div>`;
-    let icon = document.querySelector('.app.new');
-    icon.classList.remove('new');
-    icon.onclick = ()=>{window.openApp(ae.id)};
+    let app = document.querySelector('.app.new');
+    app.classList.remove('new');
+    app.onclick = ()=>{window.openApp(ae.id)};
   });
   // Grid
   let draggedItem = null;
