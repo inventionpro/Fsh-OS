@@ -34,7 +34,7 @@ export class fs {
     }
     let j = structuredClone(parent[k]);
     if (j.type==='folder') {
-      j.content = Object.fromEntries(Object.entries(j).map(node=>{ delete node.content; return node }))
+      j.content = Object.fromEntries(Object.entries(j.content).map(node=>{ delete node.content; return node }))
       return j;
     }
     if (secondary!=='raw') j.content = await j.content[secondary]()
