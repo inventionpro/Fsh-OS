@@ -1,6 +1,6 @@
 let file, type;
 if (window.startAttributes&&window.startAttributes.file) {
-  FS.get(file, 'raw').then(data=>{
+  FS.get(window.startAttributes.file, 'raw').then(data=>{
     if (data.type!=='file') return;
     type = data.content.type;
     file = window.startAttributes.file;

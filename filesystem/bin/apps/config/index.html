@@ -15,7 +15,9 @@
       <option value="file">File</option>
     </select><br><input type="color" id="bg-val"></label>
     <br>
-    <label>Time: <input id="time"></label>
+    <b>Bar</b><br>
+    <label>Show time <input type="checkbox" id="show-time"></label><br>
+    <label>Time format: <input id="time"></label>
     <details>
       <summary class="small">Time syntax</summary>
       <pre style="margin:0">%k:%M             14:04
@@ -45,6 +47,8 @@ Syntax Example Description
 %Y     2026    Year (Full)
 %y      26     Year (2-digit)</pre>
     </details>
+    <label>Position: <select id="bar-position"><option value="top">Top</option><option value="bottom">Bottom</option></select></label><br>
+    <label>Detached <input type="checkbox" id="bar-detached"></label>
   </div>
   <div data-tab="openers" style="display:none"></div>
   <div data-tab="perms" style="display:none"></div>

@@ -322,17 +322,6 @@ window.openApp = async(id, attributes={})=>{
     if (left||right||top||bottom) {
       app.setPointerCapture(evt.pointerId);
       resizing = { id: evt.pointerId, x: evt.clientX, y: evt.clientY, left, right, top, bottom };
-      let cursor = '';
-      if ((top && left) || (bottom && right)) {
-        cursor = 'nwse';
-      } else if ((top && right) || (bottom && left)) {
-        cursor = 'nesw';
-      } else if (left || right) {
-        cursor = 'ew';
-      } else if (top || bottom) {
-        cursor = 'ns';
-      }
-      app.style.cursor = cursor+'-resize';
     }
   };
   app.onpointerup = (evt)=>{
@@ -358,6 +347,17 @@ window.openApp = async(id, attributes={})=>{
       top = y < 10;
       bottom = y > rect.height - 10;
     }
+    let cursor = '';
+    if ((top && left) || (bottom && right)) {
+      cursor = 'nwse';
+    } else if ((top && right) || (bottom && left)) {
+      cursor = 'nesw';
+    } else if (left || right) {
+      cursor = 'ew';
+    } else if (top || bottom) {
+      cursor = 'ns';
+    }
+    app.style.cursor = cursor.length?cursor+'-resize':'';
     if (resizing && resizing.id===evt.pointerId) {
       let l = Number(app.style.left.replace('px',''));
       let t = Number(app.style.top.replace('px',''));
