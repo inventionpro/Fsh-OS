@@ -23,18 +23,18 @@ traverse('/').then(content=>{ document.getElementById('folders').innerHTML = con
 
 function entryClick(f) {
   if (f.includes('.')) {
-    window.openFile(current+'/'+f);
+    window.openFile(current+(current==='/'?'':'/')+f);
   } else {
-    current += '/'+f;
+    current += (current==='/'?'':'/')+f;
     showTop();
     showContents();
   }
 }
 function showContents() {
-  window.FS.get(current).then(data=>{
-    main.innerHTML = data
-      .toSorted((a,b)=>b.includes('.')^a.includes('.')?a.includes('.')-b.includes('.'):a.localeCompare(b))
-      .map(f=>`<button onclick="entryClick('${f}')">${f.includes('.')?'':'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256"><path d="M0 39C0 27.9543 8.95431 19 20 19H98.4851C103.925 19 109.131 21.2163 112.902 25.1378L126.098 38.8622C129.869 42.7837 135.075 45 140.515 45H236C247.046 45 256 53.9543 256 65V217C256 228.046 247.046 237 236 237H20C8.95431 237 0 228.046 0 217V39Z"/></svg> '}${f}</button>`)
+  FS.get(current).then(data=>{
+    main.innerHTML = Object.entries(data.content)
+      .toSorted((a,b)=>b[1].type.localeCompare(a[1].type)||a[0].localeCompare(b[0]))
+      .map(file=>`<button onclick="entryClick('${file[0]}')">${file.type==='folder'?'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256"><path d="M0 39C0 27.9543 8.95431 19 20 19H98.4851C103.925 19 109.131 21.2163 112.902 25.1378L126.098 38.8622C129.869 42.7837 135.075 45 140.515 45H236C247.046 45 256 53.9543 256 65V217C256 228.046 247.046 237 236 237H20C8.95431 237 0 228.046 0 217V39Z"/></svg> ':''}${file[0]}</button>`)
       .join('');
   });
 }
@@ -47,11 +47,10 @@ function showCreateInput(val) {
   input.focus();
   input.setSelectionRange(0, input.value.indexOf('.'));
   let createFile = async()=>{
-    let path = current+'/'+input.value;
+    let path = current+(current==='/'?'':'/')+input.value;
     if (val&&path.includes('.')) {
       let con = await val[val.type.startsWith('text/')?'text':'arrayBuffer']();
-      con = new Blob([con], { type: val.type });
-      await window.FS.set(path, con);
+      await FS.set(path, new Blob([con], { type: val.type }));
     }
     showContents();
   };

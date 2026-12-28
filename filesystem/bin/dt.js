@@ -495,7 +495,7 @@ function _sendAndAwaitFS(action, path, value) {
   });
 }
 window.FS = {
-  get: (path,type)=>_sendAndAwaitFS('get',path,type),
+  get: (path,type='arrayBuffer')=>_sendAndAwaitFS('get',path,type),
   set: (path,value)=>_sendAndAwaitFS('set',path,value),
   delete: async(path)=>_sendAndAwaitFS('delete',path)
 };
