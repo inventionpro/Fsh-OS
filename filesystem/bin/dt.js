@@ -98,6 +98,7 @@ dialog {
   width: 100%;
   height: 100%;
 }
+#battery svg { height: 100% }
 #search {
   position: absolute;
   bottom: 5dvh;
@@ -248,7 +249,8 @@ dialog {
   </div>
   <button id="logo"><img src="./media/logo.png" draggable="false"></button>
   <div id="open-apps"></div>
-  <span style="display:block;flex:1;"></span>
+  <div style="flex:1"></div>
+  <span id="battery"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256" fill="white"><path d="M202 25C207.523 25 212 29.4772 212 35V246C212 251.35 207.798 255.719 202.515 255.987L202 256H72L71.4854 255.987C66.2017 255.719 62 251.35 62 246V35C62 29.4772 66.4772 25 72 25H202ZM87 226C87 228.761 89.2386 231 92 231H182C184.761 231 187 228.761 187 226V55C187 52.2386 184.761 50 182 50H92C89.2386 50 87 52.2386 87 55V226Z"/><rect x="92" width="90" height="50" rx="10"/><rect class="meter" x="92" y="55" width="90" height="171" rx="5" fill="#fff"/></svg></span>
   <button inert id="time"></button>
 </div>`;
 window.consoleOut = async(txt,err)=>{
@@ -632,21 +634,28 @@ window.showOpenApps = async()=>{
     .map(async(app)=>`<button onclick="document.getElementById('a-${window.openapps.find(ap=>ap.app===app).pid}').style.zIndex=++window.topAppZ"><img src="${await toDataURI((await FS.get(`#/apps/${app}/icon.svg`, 'raw')).content)}" draggable="false"></button>`)))
     .join('');
 }
-window.lastDesktop = '';
-window.lastBackground = '';
-window.lastBarOptions = '';
+
+let batteryData;
+navigator.getBattery().then(battery=>{
+  batteryData = { level: battery.level, charge: battery.charging };
+
+  battery.addEventListener('chargingchange', ()=>{ batteryData.charge = battery.charging });
+  battery.addEventListener('levelchange', ()=>{ batteryData.level = battery.level });
+});
+
+let lastDesktop, lastBackground, lastBarOptions;
 window.updateDesktop = async()=>{
   let desktop = JSON.parse((await FS.get('@/desktop.json', 'text')).content);
   let app = document.getElementById('app');
 
-  if (window.lastDesktop!==desktop.desktop.rows+'-'+desktop.desktop.columns) {
-    window.lastDesktop = desktop.desktop.rows+'-'+desktop.desktop.columns;
+  if (lastDesktop!==desktop.desktop.rows+'-'+desktop.desktop.columns) {
+    lastDesktop = desktop.desktop.rows+'-'+desktop.desktop.columns;
     window.setDesktop();
   }
 
   let bg = desktop.background;
-  if (window.lastBackground!==bg.value) {
-    window.lastBackground = bg.value;
+  if (lastBackground!==bg.value) {
+    lastBackground = bg.value;
     switch (bg.type) {
       case 'color':
         if (!(/^#[0-9a-fA-F]{3,6}$/).test(bg.value)) throw new Error('Invalid color');
@@ -665,12 +674,20 @@ window.updateDesktop = async()=>{
     }
   }
 
-  if (window.lastBarOptions!==desktop.bar.detached+'-'+desktop.bar.top) {
-    window.lastBarOptions = desktop.bar.detached+'-'+desktop.bar.top;
+  if (lastBarOptions!==JSON.stringify(desktop.bar)) {
+    lastBarOptions = JSON.stringify(desktop.bar);
     app.setAttribute('data-bar-detached', desktop.bar.detached);
     app.setAttribute('data-bar-top', desktop.bar.top);
+    document.getElementById('time').style.display = desktop.bar.time?'':'none';
+    document.getElementById('battery').style.display = desktop.bar.battery?'':'none';
   }
 
+  if (desktop.bar.battery) {
+    document.getElementById('battery').setAttribute('title', Math.floor(batteryData.level*100)+'%');
+    document.querySelector('#battery .meter').setAttribute('fill', batteryData.charge?'#24e32e':(batteryData.level<0.1?'#ff1f1f':'#fff'));
+  }
+
+  if (!desktop.bar.time) return;
   let date = new Date();
   document.getElementById('time').innerText = desktop.bar.timeString
     .replaceAll('%H',date.getHours().toString().padStart(2, '0'))

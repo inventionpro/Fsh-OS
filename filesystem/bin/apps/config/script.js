@@ -9,10 +9,11 @@ let rows = document.getElementById('rows');
 let cols = document.getElementById('cols');
 let type = document.getElementById('bg-type');
 let val = document.getElementById('bg-val');
-let showTime = document.getElementById('show-time');
-let time = document.getElementById('time');
 let barPosition = document.getElementById('bar-position');
 let barDetached = document.getElementById('bar-detached');
+let barBattery = document.getElementById('bar-battery');
+let showTime = document.getElementById('show-time');
+let time = document.getElementById('time');
 FS.get('@/desktop.json', 'text').then(data=>{
   data = JSON.parse(data.content);
   rows.value = data.desktop.rows;
@@ -20,10 +21,11 @@ FS.get('@/desktop.json', 'text').then(data=>{
   type.value = data.background.type;
   val.setAttribute('type', type.value==='color'?'color':'text');
   val.value = data.background.value;
-  showTime.checked = data.bar.time;
-  time.value = data.bar.timeString.replaceAll('\\n','\\\\n');
   barPosition.value = data.bar.top?'top':'bottom';
   barDetached.checked = data.bar.detached;
+  barBattery.checked = data.bar.battery;
+  showTime.checked = data.bar.time;
+  time.value = data.bar.timeString.replaceAll('\\n','\\\\n');
   let debounce;
   function update() {
     if (debounce) clearTimeout(debounce);
@@ -45,20 +47,24 @@ FS.get('@/desktop.json', 'text').then(data=>{
     data.background.value = val.value;
     update();
   };
-  showTime.onchange = ()=>{
-    data.bar.time = showTime.checked;
-    update();
-  };
-  time.onchange = ()=>{
-    data.bar.timeString = time.value.replaceAll('\\\\n','\\n');
-    update();
-  };
   barPosition.onchange = ()=>{
     data.bar.top = barPosition.value==='top';
     update();
   };
   barDetached.onchange = ()=>{
     data.bar.detached = barDetached.checked;
+    update();
+  };
+  barBattery.onchange = ()=>{
+    data.bar.battery = barBattery.checked;
+    update();
+  };
+  showTime.onchange = ()=>{
+    data.bar.time = showTime.checked;
+    update();
+  };
+  time.onchange = ()=>{
+    data.bar.timeString = time.value.replaceAll('\\\\n','\\n');
     update();
   };
 });
