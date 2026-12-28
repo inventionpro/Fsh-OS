@@ -4,7 +4,7 @@ if (!args[0]) {
 }
 
 try {
-  await window.FS.set(args[0], '');
+  await window.FS.set(args[0], new Blob([''], { type: 'text/plain' }));
   window.consoleOut('Created');
   return [0];
 } catch(err) {

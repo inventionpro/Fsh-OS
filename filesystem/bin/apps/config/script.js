@@ -29,7 +29,7 @@ FS.get('@/desktop.json', 'text').then(data=>{
     if (debounce) clearTimeout(debounce);
     debounce = setTimeout(()=>{
       debounce = null;
-      FS.set('@/desktop.json', JSON.stringify(data));
+      FS.set('@/desktop.json', new Blob([JSON.stringify(data)], { type: 'application/json' }));
     }, 200);
   }
   rows.onchange = cols.onchange = ()=>{
@@ -68,7 +68,7 @@ window.removeOpener = (type, app)=>{
     data = JSON.parse(data.content);
     data[type] = data[type].filter(ap=>ap!==app);
     if (data[type].length<1&&type!=='@') delete data[type];
-    FS.set('@/openers.json', JSON.stringify(data)).then(window.showOpener);
+    FS.set('@/openers.json', new Blob([JSON.stringify(data)], { type: 'application/json' })).then(window.showOpener);
   });
 };
 window.addOpener = (type)=>{
@@ -77,7 +77,7 @@ window.addOpener = (type)=>{
   FS.get('@/openers.json', 'text').then(data=>{
     data = JSON.parse(data.content);
     data[type].push(op);
-    FS.set('@/openers.json', JSON.stringify(data)).then(window.showOpener);
+    FS.set('@/openers.json', new Blob([JSON.stringify(data)], { type: 'application/json' })).then(window.showOpener);
   });
 };
 window.showOpener = ()=>{
@@ -94,7 +94,7 @@ window.removePerm = (type, app)=>{
   FS.get('@/permissions.json', 'text').then(data=>{
     data = JSON.parse(data.content);
     data[type] = data[type].filter(ap=>ap!==app);
-    FS.set('@/permissions.json', JSON.stringify(data)).then(window.showPerm);
+    FS.set('@/permissions.json', new Blob([JSON.stringify(data)], { type: 'application/json' })).then(window.showPerm);
   });
 };
 window.addPerm = (type)=>{
@@ -108,7 +108,7 @@ window.addPerm = (type)=>{
     }
     if (!val) return;
     data[type].push(val);
-    FS.set('@/permissions.json', JSON.stringify(data)).then(window.showPerm);
+    FS.set('@/permissions.json', new Blob([JSON.stringify(data)], { type: 'application/json' })).then(window.showPerm);
   });
 };
 window.showPerm = ()=>{
