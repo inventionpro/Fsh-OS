@@ -34,7 +34,7 @@ function entryClick(f) {
 }
 function showContents() {
   FS.get(current).then(data=>{
-    main.innerHTML = Object.entries(data.content)
+    main.innerHTML = '<div><span>Name</span><span>Edited</span><span>Created</span></div>'+Object.entries(data.content)
       .toSorted((a,b)=>b[1].type.localeCompare(a[1].type)||a[0].localeCompare(b[0]))
       .map(file=>`<button onclick="entryClick('${file[0]}')">${file[1].type==='folder'?'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256"><path d="M0 39C0 27.9543 8.95431 19 20 19H98.4851C103.925 19 109.131 21.2163 112.902 25.1378L126.098 38.8622C129.869 42.7837 135.075 45 140.515 45H236C247.046 45 256 53.9543 256 65V217C256 228.046 247.046 237 236 237H20C8.95431 237 0 228.046 0 217V39Z"/></svg> ':''}<span>${file[0]}</span>${file[1].type==='file'?`<span>${formatDate(file[1].edited)}</span><span>${formatDate(file[1].created)}</span>`:''}</button>`)
       .join('');

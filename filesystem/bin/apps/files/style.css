@@ -58,6 +58,13 @@ body {
   background-color: #0004;
   overflow: hidden auto;
 }
+#main div {
+  display: flex;
+  font-size: 0.8em;
+  color: #aaa;
+  padding: 5px;
+}
+#main span { flex: 1 }
 #main button {
   display: flex;
   gap: 5px;

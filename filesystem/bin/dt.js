@@ -302,10 +302,10 @@ window.openApp = async(id, attributes={})=>{
   app.moveToTop = moveToTop;
   app.addEventListener('focusin', moveToTop);
   // Size + Position
-  app.style.left = window.innerWidth/2-200 + 'px';
-  app.style.top = window.innerHeight/2-125 + 'px';
-  app.style.width = '400px';
-  app.style.height = '250px';
+  app.style.left = window.innerWidth/2-256 + 'px';
+  app.style.top = window.innerHeight/2-160 + 'px';
+  app.style.width = '512px';
+  app.style.height = '320px';
   // Resize
   let resizing;
   let moving = false;
