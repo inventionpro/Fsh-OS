@@ -29,7 +29,7 @@ async function managedir(dir) {
     if (dir===root&&entry.isFile()) continue;
     let relative = path.relative(root, full);
     let type = inferType(entry.name);
-    result.push(`${JSON.stringify(entry.name)}:{type:'${entry.isDirectory()?'folder':'file'}',owner:${JSON.stringify(owners[relative]??'user')},created:Date.now(),edited:Date.now(),content:${entry.isDirectory()?
+    result.push(`${JSON.stringify(entry.name)}:{type:'${entry.isDirectory()?'folder':'file'}',owner:${JSON.stringify(owners[relative]??'user')},${entry.isDirectory()?'':'created:Date.now(),edited:Date.now(),'}content:${entry.isDirectory()?
       (await managedir(full)):
       `m(${JSON.stringify((await fs.promises.readFile(full, type.startsWith('text/')?{ encoding: 'utf8' }:{})).toString(type.startsWith('text/')?'':'base64'))},'${type}')`}}`);
   }

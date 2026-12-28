@@ -61,8 +61,7 @@ export class fs {
   abs(path) {
     return path
       .replace(/^@\//,'/config/').replace(/^~\//,'/home/').replace(/^#\//,'/bin/')
-      .replace(/\/$/, '')
-      .replaceAll(' ','_');
+      .replace(/(?<!^)\/$/, '');
   }
   async get(path, type='arrayBuffer') {
     return await this._nav(path, 'get', type);
