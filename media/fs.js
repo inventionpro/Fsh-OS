@@ -25,7 +25,7 @@ export class fs {
         this.tree = {};
         return;
       }
-      return Object.fromEntries(Object.entries(file).map(node=>{ delete node.content; return node }));
+      return create('system', Object.fromEntries(Object.entries(file).map(node=>{ delete node.content; return node })));
     }
     let parent, k = null;
     segments.forEach((seg,i)=>{
