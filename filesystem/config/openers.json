@@ -1,9 +1,11 @@
 {
   "@": ["notepad", "viewer"],
 
+  "txt": ["notepad"],
   "js": ["notepad"],
   "json": ["notepad"],
-  "txt": ["notepad"],
+  "css": ["notepad"],
+  "html": ["notepad"],
 
   "png": ["viewer"],
   "apng": ["viewer"],
