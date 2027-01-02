@@ -636,7 +636,7 @@ window.showOpenApps = async()=>{
 }
 
 let batteryData;
-navigator.getBattery().then(battery=>{
+if ('getBattery' in navigator) navigator.getBattery().then(battery=>{
   batteryData = { level: battery.level, charge: battery.charging };
 
   battery.addEventListener('chargingchange', ()=>{ batteryData.charge = battery.charging });
